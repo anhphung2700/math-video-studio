@@ -1,0 +1,5 @@
+manim>=0.19
+edge-tts>=6.1
+numpy
+setuptools>=70
+wheel
