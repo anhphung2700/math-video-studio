@@ -18,8 +18,8 @@ Framework dùng chung cho mọi dạng toán phổ thông (hình học 3D, Oxyz,
 - `math_kit`: `labeled_dot, studio_right_angle, studio_angle, dimension_brace, equal_ticks`,
   `AxonometricProjector` (`p, cuboid, wireframe, face, shadow, ellipse, circle_edges, axes_xyz`), `lerp_points`,
   `studio_axes, smooth_curve, sweeping_integral_area, moving_point_with_projections`, `pulse, flash_edge`.
-- `base_scene`: `self.speak(seg_id, *anims, pause=0.25|0.60)`, `self.assert_layout_safe(mob, "vung1..4", name)`,
-  `self.mark_qa(tag)`. Pause 0.60 khi chuyển bước/hồi và trước đáp án cuối.
+- `base_scene`: `self.speak(seg_id, *anims, pause=0.32|0.72)`, `self.assert_layout_safe(mob, "vung1..4", name)`,
+  `self.mark_qa(tag)`. Pause 0.72 khi chuyển bước/hồi và trước đáp án cuối.
 
 ## Quy trình bắt buộc cho MỌI video
 1. Viết `lessons/<ten_bai>.py` đủ 5 hồi; đặt `self.mark_qa(...)` cuối mỗi Hồi/Bước và gọi
@@ -48,8 +48,8 @@ Framework dùng chung cho mọi dạng toán phổ thông (hình học 3D, Oxyz,
 ## Ghi chú kỹ thuật
 - Cần: manim, edge-tts, ffmpeg, LaTeX (texlive), font Be Vietnam Pro (fallback DejaVu Sans).
 - `MATH_RATIO = 1.33` (không phải 1.18) để x-height công thức khớp chữ Be Vietnam Pro.
-- Giọng mặc định mới: `rate="+3%"`, `pitch="-2Hz"`, `pause=0.25` (câu thường) và `0.60` (chuyển bước/hồi).
-- TTS: nam `vi-VN-NamMinhNeural` (rate `+3%`, pitch `-2Hz`; pause mặc định 0.25s), tuần tự, cache SHA-256 trong `audio/<ten_bai>/` (không commit).
+- Giọng mặc định mới: `rate="+0%"`, `pitch="-2Hz"`, `pause=0.32` (câu thường) và `0.72` (chuyển bước/hồi).
+- TTS: nam `vi-VN-NamMinhNeural` (rate `+0%`, pitch `-2Hz`; pause mặc định 0.32s), tuần tự, cache SHA-256 trong `audio/<ten_bai>/` (không commit).
 - Dung lượng > 48MB tự nén lại (crf 14, rồi 16/18) để GitHub không từ chối.
 
 ## Chữ ký hàm (studio_core)
@@ -83,7 +83,7 @@ Framework dùng chung cho mọi dạng toán phổ thông (hình học 3D, Oxyz,
 - `pulse(mob)`, `flash_edge(mob, color=None)` - trả về Animation (dùng trong `self.speak`)
 
 `base_scene.StudioMathScene`:
-- `speak(seg_id, *anims, pause=0.25, max_anim=1.45)` - animation tối đa `max_anim` giây (0.75 x thoại)
+- `speak(seg_id, *anims, pause=0.32, max_anim=1.45)` - animation tối đa `max_anim` giây (0.75 x thoại)
 - `assert_layout_safe(mob, zone="vung3", name="object")`
 - `mark_qa(tag)`
 
@@ -92,4 +92,4 @@ Framework dùng chung cho mọi dạng toán phổ thông (hình học 3D, Oxyz,
 - BẮT BUỘC vị trí link: DÒNG CUỐI CÙNG của tin nhắn báo cáo kết thúc (sau mọi gạch đầu dòng giải thích) PHẢI in trực tiếp 2 dòng:
   - Tải video 1 chạm: `https://github.com/anhphung2700/math-video-studio/raw/<branch>/output/<ten_bai>_final.mp4`
   - Mở thư mục output: `https://github.com/anhphung2700/math-video-studio/tree/<branch>/output`
-- Luật lõi: giọng mặc định `rate="+3%"`, `pitch="-2Hz"`, `pause=0.25`; cấm tuyệt đối tiếng Việt có dấu trong `\text{...}` của `MathTex`.
+- Luật lõi: giọng mặc định `rate="+0%"`, `pitch="-2Hz"`, `pause=0.32`; cấm tuyệt đối tiếng Việt có dấu trong `\text{...}` của `MathTex`.

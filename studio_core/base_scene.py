@@ -12,8 +12,8 @@ from .theme import (
     BG, SAFE_X, ZONES, build_background, build_watermark,
 )
 
-PAUSE_NORMAL = 0.25
-PAUSE_STEP = 0.60   # chuyển bước / chuyển hồi / trước đáp án cuối
+PAUSE_NORMAL = 0.32
+PAUSE_STEP = 0.72   # chuyển bước / chuyển hồi / trước đáp án cuối
 
 
 class StudioMathScene(Scene):
