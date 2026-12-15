@@ -5,3 +5,6 @@ __pycache__/
 *.log
 .venv/
 *.tex
+
+!output/
+!output/*_final.mp4

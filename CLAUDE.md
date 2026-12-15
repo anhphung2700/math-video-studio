@@ -86,3 +86,10 @@ Framework dùng chung cho mọi dạng toán phổ thông (hình học 3D, Oxyz,
 - `speak(seg_id, *anims, pause=0.25, max_anim=1.45)` - animation tối đa `max_anim` giây (0.75 x thoại)
 - `assert_layout_safe(mob, zone="vung3", name="object")`
 - `mark_qa(tag)`
+
+## Luật khóa cứng: push video và vị trí link
+- BẮT BUỘC push video: sau khi chạy `--final`, chạy `git add -f output/<ten_bai>_final.mp4`, kiểm tra `git ls-files output/<ten_bai>_final.mp4` có kết quả, rồi mới commit và push lên GitHub.
+- BẮT BUỘC vị trí link: DÒNG CUỐI CÙNG của tin nhắn báo cáo kết thúc (sau mọi gạch đầu dòng giải thích) PHẢI in trực tiếp 2 dòng:
+  - Tải video 1 chạm: `https://github.com/anhphung2700/math-video-studio/raw/<branch>/output/<ten_bai>_final.mp4`
+  - Mở thư mục output: `https://github.com/anhphung2700/math-video-studio/tree/<branch>/output`
+- Luật lõi: giọng mặc định `rate="+3%"`, `pitch="-2Hz"`, `pause=0.25`; cấm tuyệt đối tiếng Việt có dấu trong `\text{...}` của `MathTex`.
