@@ -12,7 +12,7 @@ from .theme import (
     BG, SAFE_X, ZONES, build_background, build_watermark,
 )
 
-PAUSE_NORMAL = 0.38
+PAUSE_NORMAL = 0.25
 PAUSE_STEP = 0.85   # chuyển bước / chuyển hồi / trước đáp án cuối
 
 

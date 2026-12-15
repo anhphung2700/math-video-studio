@@ -9,8 +9,8 @@ import subprocess
 from pathlib import Path
 
 VOICE = "vi-VN-NamMinhNeural"
-RATE = "-3%"
-PITCH = "-3Hz"
+RATE = "+3%"
+PITCH = "-2Hz"
 GAP_SECONDS = 0.6
 MAX_RETRIES = 6
 GITHUB_LIMIT_MB = 48
