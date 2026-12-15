@@ -108,9 +108,13 @@ def print_download_links(name: str) -> None:
         except Exception:
             return ""
     branch = git("rev-parse", "--abbrev-ref", "HEAD") or "main"
-    m = re.search(r"github\.com[:/]+([^/\s]+/[^/\s]+?)(?:\.git)?/?$", git("remote", "get-url", "origin"))
-    repo = m.group(1) if m else "anhphung2700/math-video-studio"
+    repo = "anhphung2700/math-video-studio"
     base = f"https://github.com/{repo}"
+    video = ROOT / "output" / f"{name}_final.mp4"
+    if not video.exists():
+        print(f"LỖI: không thấy {video}")
+        return
+    print(f"\nBẮT BUỘC push: git add -f output/{name}_final.mp4 && git ls-files output/{name}_final.mp4")
     print("\n===== LINK TẢI (sau khi push) =====")
     print(f"Link tải trực tiếp: {base}/raw/{branch}/output/{name}_final.mp4")
     print(f"Link thư mục output: {base}/tree/{branch}/output")
