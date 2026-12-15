@@ -305,7 +305,7 @@ class GoThuaDongHoTuGiacScene(StudioMathScene):
 
         # ================================ HỒI 3 ================================ #
         s_lab = row(T("Chiến lược giải:", TEAL), weight=BOLD)
-        s_1 = row(T("1. Chứng minh"), M_(r"r_{\max} \iff S_{ABCD}\text{ lớn nhất}"))
+        s_1 = row(T("1. Chứng minh"), M_(r"r_{\max} \iff S_{ABCD}"), T("lớn nhất"))
         s_2 = row(T("2. Kẻ đường chéo"), M_("BD", PURPLE), T("để tìm"), M_(r"S_{\max}", PURPLE))
         g3 = z3([s_lab, s_1, s_2], name="h3")
         self.assert_layout_safe(strip, "vung2", "strip")
