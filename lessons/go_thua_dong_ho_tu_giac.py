@@ -154,7 +154,7 @@ class GoThuaDongHoTuGiacScene(StudioMathScene):
         lab_I = MathTex("I", font_size=32, color=PURPLE).set_z_index(8)
 
         def upd_I(m):
-            m.move_to(st()["I"] + np.array([0.24, -0.24, 0.0]))
+            m.move_to(st()["I"] + np.array([0.26, 0.02, 0.0]))
         lab_I.add_updater(upd_I)
         upd_I(lab_I)
 
@@ -319,6 +319,7 @@ class GoThuaDongHoTuGiacScene(StudioMathScene):
                    max_anim=9.0, pause=0.60)
         th.set_value(THETA_OPT)
         self.play(FadeOut(dyn), run_time=0.4)
+        self.wait(0.3)
         self.mark_qa("h3_strategy")
 
         # ============================ HỒI 4 - BƯỚC 1 ============================ #
@@ -398,8 +399,9 @@ class GoThuaDongHoTuGiacScene(StudioMathScene):
         rad = Line(OPT["I"], t_AB, color=PURPLE, stroke_width=3.4).set_z_index(6)
         rad_ra = studio_right_angle(Line(OPT["I"], t_AB), Line(OPT["A"], OPT["B"]), length=0.2,
                                     color=TEXT_SUB).set_z_index(7)
-        lab_r24 = MathTex(r"r = 24\text{ cm}", font_size=28, color=PURPLE).set_z_index(9)
-        lab_r24.next_to(rad, RIGHT, buff=0.1).shift(DOWN * 0.1)
+        lab_r24 = MathTex(r"r = 24\text{ cm}", font_size=24, color=PURPLE).set_z_index(9)
+        lab_r24.next_to(rad, RIGHT, buff=0.08)
+        lab_r24.set_y(t_AB[1] + 0.8)
         waste_quad = Polygon(OPT["A"], OPT["B"], OPT["C"], OPT["D"], fill_color=ORANGE_FILL,
                              fill_opacity=0.68, stroke_width=0).set_z_index(3)
         waste_disc = Circle(radius=OPT["r_scene"], color=BLUE, stroke_width=3.2).set_fill(BG, 1.0)
@@ -425,7 +427,7 @@ class GoThuaDongHoTuGiacScene(StudioMathScene):
         self.mark_qa("h5_summary")
 
         # ================================ HỒI 6 ================================ #
-        ans = make_box(row(T("Đáp án:", ANS_BORDER), M_(r"1190\text{ cm}^2", TEXT_MAIN), size=40),
+        ans = make_box(make_inline_row([T("Đáp án:", ANS_BORDER), M_(r"1190\text{ cm}^2", TEXT_MAIN)], text_size=40, buff=0.3),
                        border_color=ANS_BORDER, fill_color=ANS_BG, fill_opacity=1.0, pad_x=0.5, pad_y=0.3)
         ans.move_to([0, -3.3, 0])
         self.assert_layout_safe(ans, "vung3", "answer")
