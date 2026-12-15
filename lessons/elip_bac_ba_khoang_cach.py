@@ -27,7 +27,7 @@ SEGMENTS = [
     ("s5_1", "Đáp số cuối cùng là không phẩy tám mươi tám mét. Chúc các bạn học tốt."),
 ]
 
-INK = "#1F2A44"
+INK = TEXT_MAIN
 INDENT = 0.35
 X0 = -4 / np.sqrt(3)
 
@@ -76,22 +76,19 @@ class ElipBacBaKhoangCachScene(StudioMathScene):
                                      fill_color=BLUE, fill_opacity=0.10)
         curve = ParametricFunction(lambda x: P(x, f_c(x)), t_range=[-4, 4, 8 / 480],
                                    color=ORANGE, stroke_width=3.6)
-        dot_A = Dot(P(-4, 1.8), radius=0.07, color=ORANGE)
-        dot_B = Dot(P(4, -1.8), radius=0.07, color=ORANGE)
-        dot_O = Dot(P(0, 0), radius=0.06, color=INK)
-        lab_A = tex_lab("A", ORANGE, dot_A, UL, 0.06)
-        lab_B = tex_lab("B", ORANGE, dot_B, DR, 0.06)
-        lab_O = tex_lab("O", INK, dot_O, DL, 0.06)
+        lab_A = labeled_dot(P(-4, 1.8), "A", UL, ORANGE, buff=0.2, font_size=30)
+        lab_B = labeled_dot(P(4, -1.8), "B", DR, ORANGE, buff=0.2, font_size=30)
+        lab_O = labeled_dot(P(0, 0), "O", DL, INK, buff=0.2, font_size=30)
+        dot_A, dot_B, dot_O = lab_A.dot, lab_B.dot, lab_O.dot
         AB = DashedLine(P(-4, 1.8), P(4, -1.8), color=PURPLE, stroke_width=2.6)
-        fig_AB = VGroup(dot_A, dot_B, lab_A, lab_B, dot_O, lab_O)
+        fig_AB = VGroup(lab_A, lab_B, lab_O)
 
-        dot_F1 = Dot(P(-4, 0), radius=0.05, color=BLUE)
-        dot_F2 = Dot(P(4, 0), radius=0.05, color=BLUE)
-        lab_F1 = tex_lab("F_1", BLUE, dot_F1, DL, 0.04)
-        lab_F2 = tex_lab("F_2", BLUE, dot_F2, UR, 0.04)
+        lab_F1 = labeled_dot(P(-4, 0), "F_1", DL, BLUE, buff=0.16, font_size=26)
+        lab_F2 = labeled_dot(P(4, 0), "F_2", UR, BLUE, buff=0.16, font_size=26)
+        dot_F1, dot_F2 = lab_F1.dot, lab_F2.dot
         gio1 = DashedLine(P(-4, -2.7), P(4 * 0 - 4, 2.7), color=TEXT_SUB, stroke_opacity=0.65, stroke_width=2)
         gio2 = DashedLine(P(4, -2.7), P(4, 2.7), color=TEXT_SUB, stroke_opacity=0.65, stroke_width=2)
-        foci = VGroup(dot_F1, dot_F2, lab_F1, lab_F2, gio1, gio2)
+        foci = VGroup(lab_F1, lab_F2, gio1, gio2)
 
         dim10 = VGroup(DoubleArrow(P(-5, 0), P(5, 0), buff=0, color=BLUE, stroke_width=2,
                                    tip_length=0.14),
@@ -115,9 +112,9 @@ class ElipBacBaKhoangCachScene(StudioMathScene):
         q_box = make_box(VGroup(row(T("Tính khoảng cách lớn nhất"), M_("d", TEAL)),
                                 row(T("từ cung"), M_("AB"), T("đến đoạn"), M_("AB"))
                                 ).arrange(DOWN, buff=0.18),
-                         color=TEAL)
-        q_box.move_to([0, -1.3, 0])
-        cta1 = row(T("Theo dõi từng bước giải nhé!", TEAL)).move_to([0, -5.6, 0])
+                         border_color=TEAL)
+        q_box.move_to([0, -2.6, 0])
+        cta1 = row(T("Theo dõi từng bước giải nhé!", TEAL)).move_to([0, -6.8, 0])
         self.assert_layout_safe(q_box, "vung3", "q_box")
         self.speak("s1_2", FadeIn(q_box), FadeIn(cta1), pause=0.85)
         self.mark_qa("hoi1_mo_dau")
@@ -135,8 +132,8 @@ class ElipBacBaKhoangCachScene(StudioMathScene):
         end_box = make_box(VGroup(row(T("Tìm"), M_(r"d = \max d(M, AB)", TEAL)),
                                   row(T("với"), M_(r"M \in", INK), T("cung"), M_("AB"),
                                       T("(làm tròn 0,01)"))).arrange(DOWN, buff=0.18),
-                           color=TEAL)
-        end_box.move_to([0, -4.3, 0])
+                           border_color=TEAL)
+        end_box.move_to([0, -4.6, 0])
         self.assert_layout_safe(end_box, "vung3", "end_box")
         self.speak("s2_4", pulse(AB), FadeIn(end_box), pause=0.85)
         self.mark_qa("hoi2_nhac_de")
@@ -147,7 +144,7 @@ class ElipBacBaKhoangCachScene(StudioMathScene):
         a2 = row(T("• (E):"), M_(r"\dfrac{x^2}{25} + \dfrac{y^2}{9} = 1", BLUE))
         a3 = row(T("• Với"), M_(r"x = \pm 4 \Rightarrow A\!\left(-4; \dfrac{9}{5}\right),\; B\!\left(4; -\dfrac{9}{5}\right)"))
         a4 = row(T("• Nhánh trên:"), M_(r"y' = \dfrac{-3x}{5\sqrt{25 - x^2}} \Rightarrow k_A = \dfrac{4}{5}", ORANGE))
-        g31 = layout_left_column([h1, a1, a2, a3, a4])
+        g31 = layout_left_column([h1, a1, a2, a3, a4], top_y=-1.08, buff=0.2)
         self.assert_layout_safe(g31, "vung3", "buoc1")
         self.speak("s3_1", FadeOut(g2), FadeOut(end_box), FadeOut(dim10), FadeOut(dim6),
                    FadeIn(strip), FadeIn(h1), pause=0.38)
@@ -163,7 +160,7 @@ class ElipBacBaKhoangCachScene(StudioMathScene):
         b3 = row(M_(r"f(x) + \dfrac{9}{20}x = mx(x^2 - 16)", ORANGE))
         b4 = row(T("• Đạo hàm tại"), M_(r"x = -4:"),
                  M_(r"\dfrac{4}{5} + \dfrac{9}{20} = 32m \Rightarrow m = \dfrac{5}{128}"))
-        g32 = layout_left_column([h2, b1, b2, b3, b4])
+        g32 = layout_left_column([h2, b1, b2, b3, b4], top_y=-1.08, buff=0.2)
         b3.shift(RIGHT * INDENT)
         self.assert_layout_safe(g32, "vung3", "buoc2")
         self.speak("s3_5", FadeOut(g31), FadeIn(h2), pause=0.38)
@@ -191,7 +188,7 @@ class ElipBacBaKhoangCachScene(StudioMathScene):
         dot_H = always_redraw(lambda: Dot(P(*mh()[2:]), radius=0.055, color=PURPLE).set_opacity(vis.get_value()))
         seg_MH = always_redraw(lambda: Line(P(*mh()[:2]), P(*mh()[2:]), color=PURPLE, stroke_width=3.6
                                             ).set_opacity(vis.get_value()))
-        ang_H = always_redraw(lambda: studio_right_angle(P(*mh()[:2]), P(*mh()[2:]), P(0, 0)
+        ang_H = always_redraw(lambda: studio_right_angle(Line(P(*mh()[:2]), P(*mh()[2:])), AB, length=0.2, color=PURPLE
                                                          ).set_opacity(vis.get_value()))
         lab_M = MathTex("M", color=PURPLE).scale(0.62).set_stroke(BG, width=5, background=True)
         lab_M0 = MathTex("M_0", color=PURPLE).scale(0.62).set_stroke(BG, width=5, background=True)
@@ -222,7 +219,7 @@ class ElipBacBaKhoangCachScene(StudioMathScene):
         c2 = row(M_(r"= \dfrac{25}{32\sqrt{481}}\left|x^3 - 16x\right| \quad (x \in [-4; 4])"))
         c3 = row(T("•"), M_(r"u'(x) = 3x^2 - 16 = 0 \Leftrightarrow x = \pm\dfrac{4}{\sqrt{3}}"))
         c4 = row(T("•"), M_(r"d = \dfrac{25}{32\sqrt{481}}\cdot\dfrac{128}{3\sqrt{3}} = \dfrac{100}{3\sqrt{1443}} \approx 0{,}88\text{ m}", PURPLE))
-        g33 = layout_left_column([h3, c1, c2, c3, c4])
+        g33 = layout_left_column([h3, c1, c2, c3, c4], top_y=-1.0, buff=0.1)
         c2.shift(RIGHT * INDENT)
         self.assert_layout_safe(g33, "vung3", "buoc3")
 
@@ -252,9 +249,9 @@ class ElipBacBaKhoangCachScene(StudioMathScene):
 
         # ================= HỒI 5 =================
         ans_row = row(T("ĐÁP SỐ:", ANS_BORDER), M_(r"d \approx 0{,}88\text{ m}", INK))
-        ans = make_box(ans_row, fill=ANS_BG, color=ANS_BORDER)
-        ans.move_to([0, -2.6, 0])
-        cta2 = row(T("Lưu lại để ôn thi THPT nhé!", TEAL)).move_to([0, -5.6, 0])
+        ans = make_box(ans_row, fill_color=ANS_BG, border_color=ANS_BORDER)
+        ans.move_to([0, -3.0, 0])
+        cta2 = row(T("Lưu lại để ôn thi THPT nhé!", TEAL)).move_to([0, -6.8, 0])
         self.assert_layout_safe(ans, "vung3", "ans")
         self.speak("s5_1", FadeOut(g4), pulse(seg_MH), FadeIn(ans), FadeIn(cta2), pause=0.85)
         self.mark_qa("hoi5_ket_thuc")
