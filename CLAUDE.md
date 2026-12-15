@@ -18,7 +18,7 @@ Framework dùng chung cho mọi dạng toán phổ thông (hình học 3D, Oxyz,
 - `math_kit`: `labeled_dot, studio_right_angle, studio_angle, dimension_brace, equal_ticks`,
   `AxonometricProjector` (`p, cuboid, wireframe, face, shadow, ellipse, circle_edges, axes_xyz`), `lerp_points`,
   `studio_axes, smooth_curve, sweeping_integral_area, moving_point_with_projections`, `pulse, flash_edge`.
-- `base_scene`: `self.speak(seg_id, *anims, pause=0.38|0.85)`, `self.assert_layout_safe(mob, "vung1..4", name)`,
+- `base_scene`: `self.speak(seg_id, *anims, pause=0.25|0.85)`, `self.assert_layout_safe(mob, "vung1..4", name)`,
   `self.mark_qa(tag)`. Pause 0.85 khi chuyển bước/hồi và trước đáp án cuối.
 
 ## Quy trình bắt buộc cho MỌI video
@@ -34,6 +34,8 @@ Framework dùng chung cho mọi dạng toán phổ thông (hình học 3D, Oxyz,
    Có dù chỉ 1 lỗi thẩm mỹ nhỏ -> sửa file lesson, chạy lại `--qa` đến khi 10/10.
 4. QA đạt 10/10 -> `python build.py lessons/<ten_bai>.py --final` (xuất `output/<ten_bai>_final.mp4`),
    commit + push lên GitHub, báo cáo thông số video (đường dẫn, thời lượng, độ phân giải, fps, bitrate, dung lượng).
+5. Sau khi đẩy video lên GitHub, LUÔN in sẵn 1 đường link bấm vào là tải được ngay, dạng
+   `https://github.com/anhphung2700/math-video-studio/blob/<ten_nhanh>/output/<ten_file>.mp4`.
 
 ## Cấm tuyệt đối
 `Circumscribe`; `SurroundingRectangle` chạy viền; bọc card từng dòng chữ; `arrange(RIGHT)` giữa `Text` và
@@ -42,7 +44,7 @@ Framework dùng chung cho mọi dạng toán phổ thông (hình học 3D, Oxyz,
 ## Ghi chú kỹ thuật
 - Cần: manim, edge-tts, ffmpeg, LaTeX (texlive), font Be Vietnam Pro (fallback DejaVu Sans).
 - `MATH_RATIO = 1.33` (không phải 1.18) để x-height công thức khớp chữ Be Vietnam Pro.
-- TTS: nam `vi-VN-NamMinhNeural`, tuần tự, cache SHA-256 trong `audio/<ten_bai>/` (không commit).
+- TTS: nam `vi-VN-NamMinhNeural`, mặc định `rate="+3%"`, `pitch="-2Hz"`, tuần tự, cache SHA-256 trong `audio/<ten_bai>/` (không commit).
 - Dung lượng > 48MB tự nén lại (crf 14, rồi 16/18) để GitHub không từ chối.
 
 ## Chữ ký hàm (studio_core)
@@ -76,6 +78,6 @@ Framework dùng chung cho mọi dạng toán phổ thông (hình học 3D, Oxyz,
 - `pulse(mob)`, `flash_edge(mob, color=None)` - trả về Animation (dùng trong `self.speak`)
 
 `base_scene.StudioMathScene`:
-- `speak(seg_id, *anims, pause=0.38, max_anim=1.45)` - animation tối đa `max_anim` giây (0.75 x thoại)
+- `speak(seg_id, *anims, pause=0.25, max_anim=1.45)` - animation tối đa `max_anim` giây (0.75 x thoại)
 - `assert_layout_safe(mob, zone="vung3", name="object")`
 - `mark_qa(tag)`
