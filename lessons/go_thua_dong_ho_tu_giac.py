@@ -265,7 +265,7 @@ class GoThuaDongHoTuGiacScene(StudioMathScene):
         q_box.move_to([0, -2.9, 0])
         self.assert_layout_safe(q_box, "vung3", "q_box")
         cta1 = row(T("GA TOÁN HỌC - pca  •  Hiểu bản chất trong 2 phút", TEXT_SUB), size=24)
-        cta1.move_to([0, -6.9, 0])
+        cta1.scale_to_fit_width(min(cta1.width, 7.4)).move_to([0, -6.9, 0])
         self.assert_layout_safe(cta1, "vung4", "cta1")
         p1 = smooth_path([np.radians(102.0), np.radians(134.0), THETA_OPT])
         self.speak("s01_hook1",
@@ -430,7 +430,7 @@ class GoThuaDongHoTuGiacScene(StudioMathScene):
         ans.move_to([0, -3.3, 0])
         self.assert_layout_safe(ans, "vung3", "answer")
         cta2 = row(T("Lưu lại video để ôn chắc dạng cực trị hình học nhé!", TEXT_SUB), size=24)
-        cta2.move_to([0, -6.9, 0])
+        cta2.scale_to_fit_width(min(cta2.width, 7.4)).move_to([0, -6.9, 0])
         self.assert_layout_safe(cta2, "vung4", "cta2")
         self.speak("s06_answer", FadeOut(g5), FadeIn(ans), FadeIn(cta2),
                    pulse(waste_quad), pulse(waste_disc), pause=0.60)
