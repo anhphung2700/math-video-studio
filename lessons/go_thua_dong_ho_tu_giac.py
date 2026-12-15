@@ -154,7 +154,7 @@ class GoThuaDongHoTuGiacScene(StudioMathScene):
         lab_I = MathTex("I", font_size=32, color=PURPLE).set_z_index(8)
 
         def upd_I(m):
-            m.move_to(st()["I"] + np.array([0.26, 0.02, 0.0]))
+            m.move_to(st()["I"] + np.array([0.13, 0.30, 0.0]))
         lab_I.add_updater(upd_I)
         upd_I(lab_I)
 
@@ -399,9 +399,9 @@ class GoThuaDongHoTuGiacScene(StudioMathScene):
         rad = Line(OPT["I"], t_AB, color=PURPLE, stroke_width=3.4).set_z_index(6)
         rad_ra = studio_right_angle(Line(OPT["I"], t_AB), Line(OPT["A"], OPT["B"]), length=0.2,
                                     color=TEXT_SUB).set_z_index(7)
-        lab_r24 = MathTex(r"r = 24\text{ cm}", font_size=24, color=PURPLE).set_z_index(9)
-        lab_r24.next_to(rad, RIGHT, buff=0.08)
-        lab_r24.set_y(t_AB[1] + 0.8)
+        lab_r24 = MathTex(r"r = 24\text{ cm}", font_size=20, color=PURPLE).set_z_index(9)
+        lab_r24.next_to(rad, RIGHT, buff=0.06)
+        lab_r24.set_y(t_AB[1] + 0.95)
         waste_quad = Polygon(OPT["A"], OPT["B"], OPT["C"], OPT["D"], fill_color=ORANGE_FILL,
                              fill_opacity=0.68, stroke_width=0).set_z_index(3)
         waste_disc = Circle(radius=OPT["r_scene"], color=BLUE, stroke_width=3.2).set_fill(BG, 1.0)
