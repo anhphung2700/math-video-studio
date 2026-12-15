@@ -18,8 +18,8 @@ Framework dùng chung cho mọi dạng toán phổ thông (hình học 3D, Oxyz,
 - `math_kit`: `labeled_dot, studio_right_angle, studio_angle, dimension_brace, equal_ticks`,
   `AxonometricProjector` (`p, cuboid, wireframe, face, shadow, ellipse, circle_edges, axes_xyz`), `lerp_points`,
   `studio_axes, smooth_curve, sweeping_integral_area, moving_point_with_projections`, `pulse, flash_edge`.
-- `base_scene`: `self.speak(seg_id, *anims, pause=0.25|0.85)`, `self.assert_layout_safe(mob, "vung1..4", name)`,
-  `self.mark_qa(tag)`. Pause 0.85 khi chuyển bước/hồi và trước đáp án cuối.
+- `base_scene`: `self.speak(seg_id, *anims, pause=0.25|0.60)`, `self.assert_layout_safe(mob, "vung1..4", name)`,
+  `self.mark_qa(tag)`. Pause 0.60 khi chuyển bước/hồi và trước đáp án cuối.
 
 ## Quy trình bắt buộc cho MỌI video
 1. Viết `lessons/<ten_bai>.py` đủ 5 hồi; đặt `self.mark_qa(...)` cuối mỗi Hồi/Bước và gọi
@@ -35,6 +35,12 @@ Framework dùng chung cho mọi dạng toán phổ thông (hình học 3D, Oxyz,
 4. QA đạt 10/10 -> `python build.py lessons/<ten_bai>.py --final` (xuất `output/<ten_bai>_final.mp4`),
    commit + push lên GitHub, báo cáo thông số video (đường dẫn, thời lượng, độ phân giải, fps, bitrate, dung lượng).
 
+## Luật bắt buộc bổ sung
+- Sau khi push bản `--final` lên GitHub xong, LUÔN dán trực tiếp 2 đường link đầy đủ ở cuối báo cáo để người dùng bấm tải ngay trên điện thoại (`build.py --final` đã in sẵn):
+  * Tải 1 chạm: `https://github.com/<owner>/<repo>/raw/<branch>/output/<ten_bai>_final.mp4`
+  * Mở thư mục: `https://github.com/<owner>/<repo>/tree/<branch>/output`
+- Chống lỗi biên dịch LaTeX: TUYỆT ĐỐI KHÔNG gõ tiếng Việt có dấu bên trong `\text{...}` của `MathTex`; chỉ dùng ký hiệu không dấu (như `S_{th}`, `S_{tr}`) hoặc tách chữ tiếng Việt sang `Text` trong `make_inline_row`.
+
 ## Cấm tuyệt đối
 `Circumscribe`; `SurroundingRectangle` chạy viền; bọc card từng dòng chữ; `arrange(RIGHT)` giữa `Text` và
 `MathTex` (dùng `make_inline_row`); nhét tiếng Việt dài vào `MathTex`; bỏ qua bước xem ảnh QA.
@@ -42,6 +48,7 @@ Framework dùng chung cho mọi dạng toán phổ thông (hình học 3D, Oxyz,
 ## Ghi chú kỹ thuật
 - Cần: manim, edge-tts, ffmpeg, LaTeX (texlive), font Be Vietnam Pro (fallback DejaVu Sans).
 - `MATH_RATIO = 1.33` (không phải 1.18) để x-height công thức khớp chữ Be Vietnam Pro.
+- Giọng mặc định mới: `rate="+3%"`, `pitch="-2Hz"`, `pause=0.25` (câu thường) và `0.60` (chuyển bước/hồi).
 - TTS: nam `vi-VN-NamMinhNeural` (rate `+3%`, pitch `-2Hz`; pause mặc định 0.25s), tuần tự, cache SHA-256 trong `audio/<ten_bai>/` (không commit).
 - Dung lượng > 48MB tự nén lại (crf 14, rồi 16/18) để GitHub không từ chối.
 

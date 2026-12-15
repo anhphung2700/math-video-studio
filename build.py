@@ -99,6 +99,23 @@ def do_qa(lesson: Path, name: str, scene: str, audio_dir: Path) -> None:
         print(p)
 
 
+def print_download_links(name: str) -> None:
+    """In link tải 1 chạm (raw) và link thư mục output trên GitHub."""
+    def git(*a: str) -> str:
+        try:
+            return subprocess.run(["git", *a], cwd=ROOT, capture_output=True, text=True,
+                                  check=True).stdout.strip()
+        except Exception:
+            return ""
+    branch = git("rev-parse", "--abbrev-ref", "HEAD") or "main"
+    m = re.search(r"github\.com[:/]+([^/\s]+/[^/\s]+?)(?:\.git)?/?$", git("remote", "get-url", "origin"))
+    repo = m.group(1) if m else "anhphung2700/math-video-studio"
+    base = f"https://github.com/{repo}"
+    print("\n===== LINK TẢI (sau khi push) =====")
+    print(f"Link tải trực tiếp: {base}/raw/{branch}/output/{name}_final.mp4")
+    print(f"Link thư mục output: {base}/tree/{branch}/output")
+
+
 def do_final(lesson: Path, name: str, scene: str, audio_dir: Path) -> None:
     qa_ts = ROOT / "media" / f"{name}_final_timestamps.json"
     raw = run_manim(lesson, scene, ROOT / "media" / f"{name}_final", "1080,1920", 60,
@@ -106,6 +123,7 @@ def do_final(lesson: Path, name: str, scene: str, audio_dir: Path) -> None:
     out = ROOT / "output" / f"{name}_final.mp4"
     master_video(raw, out)
     report(out)
+    print_download_links(name)
 
 
 def main() -> None:
