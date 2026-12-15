@@ -13,7 +13,7 @@ from .theme import (
 )
 
 PAUSE_NORMAL = 0.25
-PAUSE_STEP = 0.85   # chuyển bước / chuyển hồi / trước đáp án cuối
+PAUSE_STEP = 0.60   # chuyển bước / chuyển hồi / trước đáp án cuối
 
 
 class StudioMathScene(Scene):
