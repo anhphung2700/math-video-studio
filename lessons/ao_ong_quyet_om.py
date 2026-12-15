@@ -110,7 +110,7 @@ class AoOngQuyetOMScene(StudioMathScene):
         dots_pond = VGroup(lab_O, lab_A, lab_B, lab_C)
 
         dot_M = Dot(M_DEMO, radius=0.085, color=INK)
-        lab_M = tex_lab("M", INK, lambda: M_DEMO + np.array([0.06, 0.30, 0.0]), size=30)
+        lab_M = tex_lab("M", INK, lambda: M_DEMO + np.array([0.10, 0.40, 0.0]), size=30)
 
         ox = Arrow(pt(-0.65, 0), pt(5.15, 0), buff=0, color=TEXT_SUB, stroke_width=2.2, tip_length=0.2,
                    max_tip_length_to_length_ratio=1, max_stroke_width_to_length_ratio=100)
@@ -284,7 +284,7 @@ class AoOngQuyetOMScene(StudioMathScene):
 
         dot_Mx = Dot(Mx(), radius=0.085, color=INK)
         dot_Mx.add_updater(lambda d: d.move_to(Mx()))
-        lab_Mx = tex_lab("M", INK, lambda: Mx() + np.array([0.06, 0.30, 0.0]), size=30)
+        lab_Mx = tex_lab("M", INK, lambda: Mx() + np.array([0.10, 0.40, 0.0]), size=30)
         MN0x = always_redraw(lambda: Line(Mx(), N0x(), color=BLUE, stroke_width=3.4))
         MP0x = always_redraw(lambda: Line(Mx(), P0x(), color=ORANGE, stroke_width=3.4))
         raNx = always_redraw(lambda: ra(N0x(), Mx(), O_PT, BLUE))
@@ -322,7 +322,7 @@ class AoOngQuyetOMScene(StudioMathScene):
         self.speak("s19", FadeIn(s2b), pause=0.32)
         self.speak("s20", x_tracker.animate.set_value(X_OPT), FadeIn(s2c), pause=0.32, max_anim=2.2)
 
-        lab_Ms = tex_lab(r"M^{*}", PURPLE, lambda: Mx() + np.array([0.12, 0.32, 0.0]), size=30)
+        lab_Ms = tex_lab(r"M^{*}", PURPLE, lambda: Mx() + np.array([0.14, 0.42, 0.0]), size=30)
         self.speak("s21", dot_Mx.animate.set_color(PURPLE), FadeOut(lab_Mx), FadeIn(lab_Ms),
                    pulse(dot_Mx), FadeIn(s2d), pause=0.72)
         self.mark_qa("hoi4_buoc2_toi_uu")
