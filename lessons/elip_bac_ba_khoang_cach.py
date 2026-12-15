@@ -1,0 +1,260 @@
+from manim import *
+from studio_core import *
+import numpy as np
+
+SEGMENTS = [
+    ("s1_1", "Một bài toán thực tế rất hay, kết hợp e-líp và hàm bậc ba."),
+    ("s1_2", "Tìm khoảng cách lớn nhất từ đường cong đến đoạn thẳng A Bê."),
+    ("s2_1", "Khuôn viên dạng e-líp có trục lớn mười mét, trục bé sáu mét."),
+    ("s2_2", "Đường cong Cê là hàm bậc ba, nhận tâm O làm tâm đối xứng."),
+    ("s2_3", "Cê tiếp xúc với e-líp tại A và Bê, nằm ngay trên hai tiêu điểm."),
+    ("s2_4", "Tính khoảng cách lớn nhất đê từ cung A Bê đến đoạn thẳng A Bê."),
+    ("s3_1", "Bước một, lập phương trình e-líp và tìm tọa độ hai tiếp điểm."),
+    ("s3_2", "Ta có a bằng năm, bê bằng ba, suy ra tiêu cự cê bằng bốn."),
+    ("s3_3", "Thay ích bằng âm bốn, ta được tung độ điểm A bằng chín phần năm."),
+    ("s3_4", "Lấy đạo hàm nhánh trên e-líp, hệ số góc tại A bằng bốn phần năm."),
+    ("s3_5", "Bước hai, tìm hiệu giữa hàm bậc ba và đường thẳng A Bê."),
+    ("s3_6", "Đường thẳng A Bê qua gốc O có phương trình chín ích cộng hai mươi i bằng không."),
+    ("s3_7", "Đường cong Cê cắt A Bê tại âm bốn, không và bốn, nên phân tích rất gọn."),
+    ("s3_8", "Đạo hàm hai vế tại âm bốn, giải ra em-mờ bằng năm phần một trăm hai mươi tám."),
+    ("s3_9", "Bước ba, lập hàm khoảng cách từ điểm em-mờ đến đoạn thẳng A Bê."),
+    ("s3_10", "Khoảng cách tỉ lệ trực tiếp với trị tuyệt đối ích mũ ba trừ mười sáu ích."),
+    ("s3_11", "Khoảng cách đạt cực đại tại điểm em-mờ không, khi tiếp tuyến song song A Bê."),
+    ("s3_12", "Thay ích bằng âm bốn trên căn ba, ta được đê xấp xỉ không phẩy tám mươi tám mét."),
+    ("s4_1", "Tóm tắt ba bước giải: một, tìm tiếp điểm và hệ số góc trên e-líp."),
+    ("s4_2", "Hai, dùng giao điểm để tách nhân tử hàm hiệu thật nhanh."),
+    ("s4_3", "Ba, khảo sát hàm bậc ba tìm khoảng cách cực đại."),
+    ("s5_1", "Đáp số cuối cùng là không phẩy tám mươi tám mét. Chúc các bạn học tốt."),
+]
+
+INK = "#1F2A44"
+INDENT = 0.35
+X0 = -4 / np.sqrt(3)
+
+
+def f_c(x):
+    return 5 / 128 * x ** 3 - 43 / 40 * x
+
+
+def proj_ab(x, y):
+    s = (9 * x + 20 * y) / 481
+    return x - 9 * s, y - 20 * s
+
+
+def T(s, c=INK):
+    return ("t", s, c)
+
+
+def M_(s, c=INK):
+    return ("m", s, c)
+
+
+def row(*parts):
+    return make_inline_row(list(parts))
+
+
+class ElipBacBaKhoangCachScene(StudioMathScene):
+    def construct(self):
+        ORIGIN_PT = np.array([0.0, 2.68, 0.0])
+        SCALE = 0.60
+        axes = studio_axes(x_range=[-5.8, 5.8, 1], y_range=[-3.5, 3.7, 1],
+                           x_length=11.6 * SCALE, y_length=7.2 * SCALE)
+        axes.shift(ORIGIN_PT - axes.c2p(0, 0))
+
+        def P(x, y):
+            return axes.c2p(x, y)
+
+        def tex_lab(s, color, anchor, direction, buff=0.08):
+            m = MathTex(s, color=color).scale(0.62)
+            m.set_stroke(BG, width=5, background=True)
+            m.next_to(anchor, direction, buff=buff)
+            return m
+
+        # ---- Hình ----
+        ellipse = ParametricFunction(lambda t: P(5 * np.cos(t), 3 * np.sin(t)),
+                                     t_range=[0, TAU, TAU / 480], color=BLUE, stroke_width=3.2,
+                                     fill_color=BLUE, fill_opacity=0.10)
+        curve = ParametricFunction(lambda x: P(x, f_c(x)), t_range=[-4, 4, 8 / 480],
+                                   color=ORANGE, stroke_width=3.6)
+        dot_A = Dot(P(-4, 1.8), radius=0.07, color=ORANGE)
+        dot_B = Dot(P(4, -1.8), radius=0.07, color=ORANGE)
+        dot_O = Dot(P(0, 0), radius=0.06, color=INK)
+        lab_A = tex_lab("A", ORANGE, dot_A, UL, 0.06)
+        lab_B = tex_lab("B", ORANGE, dot_B, DR, 0.06)
+        lab_O = tex_lab("O", INK, dot_O, DL, 0.06)
+        AB = DashedLine(P(-4, 1.8), P(4, -1.8), color=PURPLE, stroke_width=2.6)
+        fig_AB = VGroup(dot_A, dot_B, lab_A, lab_B, dot_O, lab_O)
+
+        dot_F1 = Dot(P(-4, 0), radius=0.05, color=BLUE)
+        dot_F2 = Dot(P(4, 0), radius=0.05, color=BLUE)
+        lab_F1 = tex_lab("F_1", BLUE, dot_F1, DL, 0.04)
+        lab_F2 = tex_lab("F_2", BLUE, dot_F2, UR, 0.04)
+        gio1 = DashedLine(P(-4, -2.7), P(4 * 0 - 4, 2.7), color=TEXT_SUB, stroke_opacity=0.65, stroke_width=2)
+        gio2 = DashedLine(P(4, -2.7), P(4, 2.7), color=TEXT_SUB, stroke_opacity=0.65, stroke_width=2)
+        foci = VGroup(dot_F1, dot_F2, lab_F1, lab_F2, gio1, gio2)
+
+        dim10 = VGroup(DoubleArrow(P(-5, 0), P(5, 0), buff=0, color=BLUE, stroke_width=2,
+                                   tip_length=0.14),
+                       tex_lab(r"10\text{ m}", BLUE, P(0, 0), UP, 0.1).move_to(P(-2.0, 0.42)))
+        dim6 = VGroup(DoubleArrow(P(0, -3), P(0, 3), buff=0, color=BLUE, stroke_width=2,
+                                  tip_length=0.14),
+                      tex_lab(r"6\text{ m}", BLUE, P(0, 0), RIGHT, 0.1).move_to(P(0.55, -1.7)))
+
+        tan_A = DashedLine(P(-5.3, 1.8 - 0.8 * 1.3), P(-2.3, 1.8 + 0.8 * 1.7),
+                           color=ORANGE, stroke_opacity=0.85, stroke_width=2.6)
+
+        title = make_title("KHOẢNG CÁCH CỰC ĐẠI:", "ELIP & HÀM BẬC BA")
+        strip = make_strip_summary([T("Elip"), M_(r"2a = 10,\, 2b = 6", BLUE), T("|"), M_("(C)", ORANGE),
+                                  T("bậc ba tiếp xúc (E) tại"), M_("A, B"), T("|"), T("Tìm"),
+                                  M_(r"d_{\max}(M, AB)", PURPLE)])
+
+        # ================= HỒI 1 =================
+        self.add(title)
+        self.speak("s1_1", LaggedStart(Create(axes), Create(ellipse), Create(curve),
+                                       FadeIn(fig_AB), Create(AB), lag_ratio=0.35), pause=0.38)
+        q_box = make_box(VGroup(row(T("Tính khoảng cách lớn nhất"), M_("d", TEAL)),
+                                row(T("từ cung"), M_("AB"), T("đến đoạn"), M_("AB"))
+                                ).arrange(DOWN, buff=0.18),
+                         color=TEAL)
+        q_box.move_to([0, -1.3, 0])
+        cta1 = row(T("Theo dõi từng bước giải nhé!", TEAL)).move_to([0, -5.6, 0])
+        self.assert_layout_safe(q_box, "vung3", "q_box")
+        self.speak("s1_2", FadeIn(q_box), FadeIn(cta1), pause=0.85)
+        self.mark_qa("hoi1_mo_dau")
+
+        # ================= HỒI 2 =================
+        r1 = row(T("• Elip (E): trục lớn"), M_(r"10\text{ m}", BLUE), T(", trục bé"), M_(r"6\text{ m}", BLUE))
+        r2 = row(T("• (C):"), M_(r"y = mx^3 + nx^2 + px + q", ORANGE), T(", tâm đối xứng"), M_("O", ORANGE))
+        r3 = row(T("• Tiếp xúc (E) tại"), M_("A, B"), T("ứng với"), M_("F_1, F_2"))
+        g2 = layout_left_column([r1, r2, r3])
+        self.assert_layout_safe(g2, "vung3", "hoi2")
+        self.speak("s2_1", FadeOut(q_box), FadeOut(cta1), pulse(ellipse), FadeIn(dim10), FadeIn(dim6),
+                   FadeIn(r1), pause=0.38)
+        self.speak("s2_2", flash_edge(curve), pulse(dot_O), FadeIn(r2), pause=0.38)
+        self.speak("s2_3", FadeIn(foci), pulse(dot_A), pulse(dot_B), FadeIn(r3), pause=0.38)
+        end_box = make_box(VGroup(row(T("Tìm"), M_(r"d = \max d(M, AB)", TEAL)),
+                                  row(T("với"), M_(r"M \in", INK), T("cung"), M_("AB"),
+                                      T("(làm tròn 0,01)"))).arrange(DOWN, buff=0.18),
+                           color=TEAL)
+        end_box.move_to([0, -4.3, 0])
+        self.assert_layout_safe(end_box, "vung3", "end_box")
+        self.speak("s2_4", pulse(AB), FadeIn(end_box), pause=0.85)
+        self.mark_qa("hoi2_nhac_de")
+
+        # ================= HỒI 3 - BƯỚC 1 =================
+        h1 = row(T("Bước 1: Phương trình elip và tiếp điểm A, B", TEAL))
+        a1 = row(T("•"), M_(r"a = 5,\; b = 3 \Rightarrow c = \sqrt{a^2 - b^2} = 4"))
+        a2 = row(T("• (E):"), M_(r"\dfrac{x^2}{25} + \dfrac{y^2}{9} = 1", BLUE))
+        a3 = row(T("• Với"), M_(r"x = \pm 4 \Rightarrow A\!\left(-4; \dfrac{9}{5}\right),\; B\!\left(4; -\dfrac{9}{5}\right)"))
+        a4 = row(T("• Nhánh trên:"), M_(r"y' = \dfrac{-3x}{5\sqrt{25 - x^2}} \Rightarrow k_A = \dfrac{4}{5}", ORANGE))
+        g31 = layout_left_column([h1, a1, a2, a3, a4])
+        self.assert_layout_safe(g31, "vung3", "buoc1")
+        self.speak("s3_1", FadeOut(g2), FadeOut(end_box), FadeOut(dim10), FadeOut(dim6),
+                   FadeIn(strip), FadeIn(h1), pause=0.38)
+        self.speak("s3_2", pulse(dot_F1), pulse(dot_F2), FadeIn(a1), FadeIn(a2), pause=0.38)
+        self.speak("s3_3", pulse(dot_A), pulse(dot_B), FadeIn(a3), pause=0.38)
+        self.speak("s3_4", Create(tan_A), FadeIn(a4), pause=0.85)
+        self.mark_qa("hoi3_buoc1")
+
+        # ================= BƯỚC 2 =================
+        h2 = row(T("Bước 2: Tách nhân tử hàm hiệu (C) và AB", TEAL))
+        b1 = row(T("• Đường thẳng AB:"), M_(r"y = -\dfrac{9}{20}x \Leftrightarrow 9x + 20y = 0", PURPLE))
+        b2 = row(T("• (C) cắt AB tại"), M_(r"x \in \{-4; 0; 4\}:"))
+        b3 = row(M_(r"f(x) + \dfrac{9}{20}x = mx(x^2 - 16)", ORANGE))
+        b4 = row(T("• Đạo hàm tại"), M_(r"x = -4:"),
+                 M_(r"\dfrac{4}{5} + \dfrac{9}{20} = 32m \Rightarrow m = \dfrac{5}{128}"))
+        g32 = layout_left_column([h2, b1, b2, b3, b4])
+        b3.shift(RIGHT * INDENT)
+        self.assert_layout_safe(g32, "vung3", "buoc2")
+        self.speak("s3_5", FadeOut(g31), FadeIn(h2), pause=0.38)
+        self.speak("s3_6", pulse(AB), pulse(dot_O), FadeIn(b1), pause=0.38)
+        self.speak("s3_7", pulse(dot_A), pulse(dot_O), pulse(dot_B), FadeIn(b2), FadeIn(b3), pause=0.38)
+        self.speak("s3_8", pulse(tan_A), FadeIn(b4), pause=0.85)
+        self.mark_qa("hoi3_buoc2")
+
+        # ================= BƯỚC 3 =================
+        t_m = ValueTracker(-3.75)
+        vis = ValueTracker(0.0)
+        lock = ValueTracker(0.0)
+
+        def mh():
+            xm = t_m.get_value()
+            ym = f_c(xm)
+            xh, yh = proj_ab(xm, ym)
+            return xm, ym, xh, yh
+
+        def nrm():
+            n = np.array([9.0, 20.0, 0.0])
+            return n / np.linalg.norm(n)
+
+        dot_M = always_redraw(lambda: Dot(P(*mh()[:2]), radius=0.075, color=PURPLE).set_opacity(vis.get_value()))
+        dot_H = always_redraw(lambda: Dot(P(*mh()[2:]), radius=0.055, color=PURPLE).set_opacity(vis.get_value()))
+        seg_MH = always_redraw(lambda: Line(P(*mh()[:2]), P(*mh()[2:]), color=PURPLE, stroke_width=3.6
+                                            ).set_opacity(vis.get_value()))
+        ang_H = always_redraw(lambda: studio_right_angle(P(*mh()[:2]), P(*mh()[2:]), P(0, 0)
+                                                         ).set_opacity(vis.get_value()))
+        lab_M = MathTex("M", color=PURPLE).scale(0.62).set_stroke(BG, width=5, background=True)
+        lab_M0 = MathTex("M_0", color=PURPLE).scale(0.62).set_stroke(BG, width=5, background=True)
+        lab_H0 = MathTex("H_0", color=PURPLE).scale(0.62).set_stroke(BG, width=5, background=True)
+        lab_d = MathTex("d", color=PURPLE).scale(0.62).set_stroke(BG, width=5, background=True)
+
+        def upd_lab(m, kind):
+            xm, ym, xh, yh = mh()
+            if kind == "M":
+                m.move_to(P(xm, ym) + nrm() * 0.30)
+                m.set_opacity(vis.get_value() * (1 - lock.get_value()))
+            elif kind == "M0":
+                m.move_to(P(xm, ym) + nrm() * 0.34)
+                m.set_opacity(lock.get_value())
+            elif kind == "H0":
+                m.move_to(P(xh, yh) - nrm() * 0.30 + LEFT * 0.08)
+                m.set_opacity(lock.get_value())
+            else:
+                m.move_to((P(xm, ym) + P(xh, yh)) / 2 + RIGHT * 0.22)
+                m.set_opacity(lock.get_value())
+
+        for m, k in ((lab_M, "M"), (lab_M0, "M0"), (lab_H0, "H0"), (lab_d, "d")):
+            m.add_updater(lambda mm, kk=k: upd_lab(mm, kk))
+        mover = VGroup(dot_M, dot_H, seg_MH, ang_H, lab_M, lab_M0, lab_H0, lab_d)
+
+        h3 = row(T("Bước 3: Tìm khoảng cách lớn nhất d", TEAL))
+        c1 = row(T("•"), M_(r"d(M, AB) = \dfrac{|9x + 20f(x)|}{\sqrt{9^2 + 20^2}}", PURPLE))
+        c2 = row(M_(r"= \dfrac{25}{32\sqrt{481}}\left|x^3 - 16x\right| \quad (x \in [-4; 4])"))
+        c3 = row(T("•"), M_(r"u'(x) = 3x^2 - 16 = 0 \Leftrightarrow x = \pm\dfrac{4}{\sqrt{3}}"))
+        c4 = row(T("•"), M_(r"d = \dfrac{25}{32\sqrt{481}}\cdot\dfrac{128}{3\sqrt{3}} = \dfrac{100}{3\sqrt{1443}} \approx 0{,}88\text{ m}", PURPLE))
+        g33 = layout_left_column([h3, c1, c2, c3, c4])
+        c2.shift(RIGHT * INDENT)
+        self.assert_layout_safe(g33, "vung3", "buoc3")
+
+        self.add(mover)
+        self.speak("s3_9", FadeOut(g32), FadeOut(tan_A), FadeIn(h3), FadeIn(c1),
+                   Succession(vis.animate.set_value(1.0), t_m.animate.set_value(-1.2)), pause=0.38)
+        self.speak("s3_10", FadeIn(c2),
+                   Succession(t_m.animate.set_value(-3.6), t_m.animate.set_value(-0.7),
+                              t_m.animate.set_value(-2.2)), pause=0.38)
+        tan_M0 = DashedLine(P(X0 - 1.5, f_c(X0) + 0.45 * 1.5), P(X0 + 1.6, f_c(X0) - 0.45 * 1.6),
+                            color=TEAL, stroke_width=2.4)
+        self.speak("s3_11", t_m.animate.set_value(X0), Create(tan_M0), lock.animate.set_value(1.0),
+                   FadeIn(c3), pause=0.38)
+        self.speak("s3_12", pulse(seg_MH), FadeIn(c4), pause=0.85)
+        self.mark_qa("hoi3_buoc3")
+
+        # ================= HỒI 4 =================
+        d1 = row(T("1."), T("Lập (E), tìm tiếp điểm A, B và"), M_(r"k_A = \frac{4}{5}"))
+        d2 = row(T("2."), T("Tách nhân tử"), M_(r"f(x) + \frac{9}{20}x = mx(x^2 - 16) \Rightarrow m = \frac{5}{128}"))
+        d3 = row(T("3."), T("Khảo sát"), M_(r"|x^3 - 16x|"), T("trên"), M_(r"[-4; 4] \Rightarrow d \approx 0{,}88\text{ m}", PURPLE))
+        g4 = layout_left_column([d1, d2, d3])
+        self.assert_layout_safe(g4, "vung3", "hoi4")
+        self.speak("s4_1", FadeOut(strip), FadeOut(g33), FadeIn(d1), pause=0.38)
+        self.speak("s4_2", FadeIn(d2), pause=0.38)
+        self.speak("s4_3", FadeIn(d3), pause=0.85)
+        self.mark_qa("hoi4_tom_tat")
+
+        # ================= HỒI 5 =================
+        ans_row = row(T("ĐÁP SỐ:", ANS_BORDER), M_(r"d \approx 0{,}88\text{ m}", INK))
+        ans = make_box(ans_row, fill=ANS_BG, color=ANS_BORDER)
+        ans.move_to([0, -2.6, 0])
+        cta2 = row(T("Lưu lại để ôn thi THPT nhé!", TEAL)).move_to([0, -5.6, 0])
+        self.assert_layout_safe(ans, "vung3", "ans")
+        self.speak("s5_1", FadeOut(g4), pulse(seg_MH), FadeIn(ans), FadeIn(cta2), pause=0.85)
+        self.mark_qa("hoi5_ket_thuc")
