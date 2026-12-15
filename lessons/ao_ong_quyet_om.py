@@ -297,7 +297,7 @@ class AoOngQuyetOMScene(StudioMathScene):
             xv = x_tracker.get_value()
             val = f"{3 * xv + 5 / xv:.2f}".replace(".", ",")
             r = row(M_(r"x+y=", PURPLE), T(val, PURPLE))
-            r.shift([1.55 - r.get_left()[0], 2.50 - r.get_center()[1], 0])
+            r.shift([1.30 - r.get_left()[0], 2.50 - r.get_center()[1], 0])
             return r.set_opacity(num_vis.get_value())
 
         sum_lab = always_redraw(sum_label)
