@@ -110,7 +110,7 @@ class AoOngQuyetOMScene(StudioMathScene):
         dots_pond = VGroup(lab_O, lab_A, lab_B, lab_C)
 
         dot_M = Dot(M_DEMO, radius=0.085, color=INK)
-        lab_M = tex_lab("M", INK, lambda: M_DEMO + np.array([0.22, 0.22, 0.0]), size=30)
+        lab_M = tex_lab("M", INK, lambda: M_DEMO + np.array([0.06, 0.30, 0.0]), size=30)
 
         ox = Arrow(pt(-0.65, 0), pt(5.15, 0), buff=0, color=TEXT_SUB, stroke_width=2.2, tip_length=0.2,
                    max_tip_length_to_length_ratio=1, max_stroke_width_to_length_ratio=100)
@@ -148,8 +148,8 @@ class AoOngQuyetOMScene(StudioMathScene):
         self.mark_qa("hoi1_mo_dau")
 
         # ================= HỒI 2a =================
-        a1 = row(T("Ao chữ nhật: dài"), M_(r"80\text{ m}", BLUE), T(", rộng"), M_(r"40\text{ m}", BLUE))
-        a2 = row(T("Hệ trục"), M_("Oxy"), T(": 1 đơn vị ="), M_(r"10\text{ m}", ORANGE))
+        a1 = row(T("Ao chữ nhật: dài"), M_(r"80\text{ m},", BLUE), T("rộng"), M_(r"40\text{ m}", BLUE))
+        a2 = row(T("Hệ trục"), M_("Oxy:"), T("1 đơn vị ="), M_(r"10\text{ m}", ORANGE))
         a3 = row(T("Tọa độ:"), M_(r"A(4;0),\; C(0;8),\; B(4;8)"))
         g2a = layout_left_column([a1, a2, a3], top_y=-1.18)
         self.assert_layout_safe(g2a, "vung3", "hoi2a")
@@ -235,7 +235,7 @@ class AoOngQuyetOMScene(StudioMathScene):
         raP_t = always_redraw(lambda: ra(P_t(), M_DEMO, O_PT, ORANGE).set_opacity(op_t()))
         trk1 = [MN_t, MP_t, dN_t, dP_t, lN_t, lP_t, raN_t, raP_t]
 
-        self.remove(slants)
+        self.remove(sl_MN, sl_MP, sl_dN, sl_dP, sl_lN, sl_lP)
         self.add(*trk1)
         self.speak("s10", t_proj.animate.set_value(1.0), FadeIn(c2), pause=0.32, max_anim=2.2)
 
@@ -247,9 +247,9 @@ class AoOngQuyetOMScene(StudioMathScene):
 
         # ================= HỒI 4 - BƯỚC 1 =================
         s1h = row(T("Bước 1: Lập phương trình đường cong", TEAL), M_("(C)", TEAL))
-        s1a = row(T("• OB qua"), M_("O(0;0),\\, B(4;8)"), T(":"), M_(r"2x - y = 0", ORANGE))
+        s1a = row(T("• OB qua"), M_(r"O(0;0),\, B(4;8):"), M_(r"2x - y = 0", ORANGE))
         s1b = row(T("•"), M_(r"d(M,Oy) = x,\; d(M,OB) = \dfrac{|2x - y|}{\sqrt{5}}"))
-        s1c = row(T("• Cồn đất trên OB nên"), M_(r"y > 2x:"), M_(r"\dfrac{x\,(y - 2x)}{\sqrt{5}} = \sqrt{5}"))
+        s1c = row(T("• Vì y > 2x nên"), M_(r"\dfrac{x\,(y - 2x)}{\sqrt{5}} = \sqrt{5}"))
         s1d = row(M_(r"\Leftrightarrow x(y - 2x) = 5 \Leftrightarrow y = 2x + \dfrac{5}{x}", BLUE))
         g41 = layout_left_column([s1h, s1a, s1b, s1c, s1d], top_y=-1.08, buff=0.1)
         self.assert_layout_safe(g41, "vung3", "buoc1")
@@ -284,12 +284,12 @@ class AoOngQuyetOMScene(StudioMathScene):
 
         dot_Mx = Dot(Mx(), radius=0.085, color=INK)
         dot_Mx.add_updater(lambda d: d.move_to(Mx()))
-        lab_Mx = tex_lab("M", INK, lambda: Mx() + np.array([0.22, 0.22, 0.0]), size=30)
+        lab_Mx = tex_lab("M", INK, lambda: Mx() + np.array([0.06, 0.30, 0.0]), size=30)
         MN0x = always_redraw(lambda: Line(Mx(), N0x(), color=BLUE, stroke_width=3.4))
         MP0x = always_redraw(lambda: Line(Mx(), P0x(), color=ORANGE, stroke_width=3.4))
         raNx = always_redraw(lambda: ra(N0x(), Mx(), O_PT, BLUE))
         raPx = always_redraw(lambda: ra(P0x(), Mx(), O_PT, ORANGE))
-        lab_xs = tex_lab("x", BLUE, lambda: (Mx() + N0x()) / 2 + DOWN * 0.22, size=26)
+        lab_xs = tex_lab("x", BLUE, lambda: (Mx() + N0x()) / 2 + np.array([0.12, -0.32, 0.0]), size=26)
         lab_ys = tex_lab("y", ORANGE, lambda: (Mx() + P0x()) / 2 + RIGHT * 0.2, size=26)
         lab_P0x = tex_lab("P_0", ORANGE, lambda: P0x() + DOWN * 0.3, size=26)
 
@@ -322,7 +322,7 @@ class AoOngQuyetOMScene(StudioMathScene):
         self.speak("s19", FadeIn(s2b), pause=0.32)
         self.speak("s20", x_tracker.animate.set_value(X_OPT), FadeIn(s2c), pause=0.32, max_anim=2.2)
 
-        lab_Ms = tex_lab(r"M^{*}", PURPLE, lambda: Mx() + np.array([0.3, 0.22, 0.0]), size=30)
+        lab_Ms = tex_lab(r"M^{*}", PURPLE, lambda: Mx() + np.array([0.12, 0.32, 0.0]), size=30)
         self.speak("s21", dot_Mx.animate.set_color(PURPLE), FadeOut(lab_Mx), FadeIn(lab_Ms),
                    pulse(dot_Mx), FadeIn(s2d), pause=0.72)
         self.mark_qa("hoi4_buoc2_toi_uu")
@@ -349,13 +349,13 @@ class AoOngQuyetOMScene(StudioMathScene):
         s4a = row(M_(r"OM = \sqrt{x^2 + y^2} = \sqrt{x^2 + 25x^2} = \sqrt{26x^2}"))
         s4b = row(M_(r"OM = \sqrt{26 \cdot \dfrac{5}{3}} = \sqrt{\dfrac{130}{3}} \approx 6{,}58"))
         s4c = row(T("• Chú ý: 6,58 là độ dài trên hệ trục", ORANGE))
-        s4d = row(T("• Thực tế:", PURPLE), M_(r"OM = 10\sqrt{\dfrac{130}{3}} \approx 65{,}828 \approx 65{,}8\text{ m}", PURPLE))
+        s4d = row(T("Thực tế:", PURPLE), M_(r"OM = 10\sqrt{\dfrac{130}{3}} \approx 65{,}828 \approx 65{,}8\text{ m}", PURPLE))
         g44 = layout_left_column([s4h, s4a, s4b, s4c, s4d], top_y=-1.08, buff=0.1)
         self.assert_layout_safe(g44, "vung3", "buoc4")
 
         tri_vuong = Polygon(pt(0, 0), pt(X_OPT, 0), M_OPT, stroke_width=0, fill_color=PURPLE_FILL, fill_opacity=0.16)
         OM_star = Line(O_PT, M_OPT, color=PURPLE, stroke_width=4.5)
-        lab_OM = tex_lab("OM", PURPLE, lambda: np.array([-1.42, 2.0, 0.0]), size=30)
+        lab_OM = tex_lab("OM", PURPLE, lambda: np.array([-1.22, 2.0, 0.0]), size=30)
         self.speak("s25", FadeOut(g43), FadeOut(lab_yv), FadeIn(tri_vuong), Create(OM_star), FadeIn(lab_OM),
                    FadeIn(s4h), pause=0.32)
         self.speak("s26", pulse(OM_star), FadeIn(s4a), FadeIn(s4b), pause=0.32)
@@ -364,8 +364,8 @@ class AoOngQuyetOMScene(StudioMathScene):
         self.mark_qa("hoi4_buoc4_tinh_om")
 
         # ================= HỒI 5 =================
-        e1 = row(T("1. Lập phương trình"), M_(r"y = 2x + \dfrac{5}{x}", BLUE), T("từ tích khoảng cách"))
-        e2 = row(T("2. Kẻ vuông góc xuống hai trục rồi Cô-si"), M_(r"3x + \dfrac{5}{x}", PURPLE))
+        e1 = row(T("1. Lập phương trình"), M_(r"y = 2x + \dfrac{5}{x}", BLUE))
+        e2 = row(T("2. Kẻ vuông góc, rồi Cô-si"), M_(r"3x + \dfrac{5}{x}", PURPLE))
         e3 = row(T("3. Kiểm tra"), M_(r"y < 8", TEAL), T("và nhớ nhân tỉ lệ"), M_(r"10\text{ m}", ORANGE))
         g5 = layout_left_column([e1, e2, e3], top_y=-1.5, buff=0.5)
         self.assert_layout_safe(g5, "vung3", "hoi5")
