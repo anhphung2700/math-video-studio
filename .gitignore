@@ -1,0 +1,7 @@
+media/
+audio/
+__pycache__/
+*.pyc
+*.log
+.venv/
+*.tex

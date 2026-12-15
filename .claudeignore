@@ -1,0 +1,9 @@
+# Giữ phiên làm việc gọn nhẹ. KHÔNG chặn assets/ (cần ảnh keyframe QA).
+media/
+audio/
+__pycache__/
+*.wav
+*.mp3
+*.tex
+*.log
+.venv/

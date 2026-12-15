@@ -1,0 +1,130 @@
+#!/usr/bin/env python3
+"""Pipeline 2 pha: --qa (TTS + render nhanh + keyframe) -> --final (render master).
+
+    python build.py lessons/<ten_bai>.py --qa
+    python build.py lessons/<ten_bai>.py --final
+
+Lesson file phải định nghĩa `SEGMENTS = [("id", "lời thoại"), ...]` và 1 lớp kế thừa StudioMathScene.
+"""
+from __future__ import annotations
+
+import argparse
+import importlib.util
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent
+sys.path.insert(0, str(ROOT))
+
+from studio_core.tts_ffmpeg import generate_lesson_audio, master_video  # noqa: E402
+
+
+def load_lesson(path: Path):
+    spec = importlib.util.spec_from_file_location(f"lesson_{path.stem}", path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    if not hasattr(mod, "SEGMENTS"):
+        sys.exit(f"{path} thiếu biến SEGMENTS = [(id, lời thoại), ...]")
+    m = re.search(r"^class\s+(\w+)\(\s*StudioMathScene\s*\)", path.read_text(encoding="utf-8"), re.M)
+    if not m:
+        sys.exit(f"{path} không có lớp kế thừa StudioMathScene")
+    return mod.SEGMENTS, m.group(1)
+
+
+def run_manim(lesson: Path, scene: str, media_dir: Path, res: str, fps: int, out_name: str,
+              audio_dir: Path, qa_ts: Path) -> Path:
+    shutil.rmtree(media_dir, ignore_errors=True)
+    env = dict(os.environ, PYTHONPATH=f"{ROOT}{os.pathsep}{os.environ.get('PYTHONPATH', '')}",
+               STUDIO_RES=res, STUDIO_FPS=str(fps),
+               LESSON_AUDIO_DIR=str(audio_dir), QA_TS_PATH=str(qa_ts))
+    cmd = [sys.executable, "-m", "manim", "render", "-v", "ERROR", "--progress_bar", "none",
+           "--disable_caching", "-r", res, "--fps", str(fps),
+           "--media_dir", str(media_dir), "-o", out_name, str(lesson), scene]
+    print("[manim]", " ".join(cmd))
+    subprocess.run(cmd, cwd=ROOT, env=env, check=True)
+    videos = [p for p in media_dir.rglob(f"{out_name}.mp4") if "partial_movie_files" not in p.parts]
+    if not videos:
+        sys.exit("Không tìm thấy video Manim vừa render")
+    return videos[0]
+
+
+def ffprobe_json(path: Path) -> dict:
+    out = subprocess.run(["ffprobe", "-v", "error", "-print_format", "json", "-show_format",
+                          "-show_streams", str(path)], capture_output=True, text=True, check=True).stdout
+    return json.loads(out)
+
+
+def report(path: Path) -> None:
+    info = ffprobe_json(path)
+    v = next(s for s in info["streams"] if s["codec_type"] == "video")
+    num, den = (int(x) for x in v["r_frame_rate"].split("/"))
+    fmt = info["format"]
+    print("\n===== BÁO CÁO VIDEO =====")
+    print(f"Đường dẫn : {path}")
+    print(f"Thời lượng: {float(fmt['duration']):.2f} s")
+    print(f"Độ phân giải: {v['width']}x{v['height']}")
+    print(f"FPS       : {num / den:.2f}")
+    print(f"Bitrate   : {int(fmt['bit_rate']) / 1e6:.2f} Mbps")
+    print(f"Dung lượng: {path.stat().st_size / 1e6:.2f} MB")
+
+
+def do_qa(lesson: Path, name: str, scene: str, audio_dir: Path) -> None:
+    qa_ts = ROOT / "media" / f"{name}_qa_timestamps.json"
+    qa_ts.parent.mkdir(parents=True, exist_ok=True)
+    qa_ts.unlink(missing_ok=True)
+    video = run_manim(lesson, scene, ROOT / "media" / f"{name}_qa", "540,960", 15,
+                      f"{name}_qa", audio_dir, qa_ts)
+    if not qa_ts.exists():
+        sys.exit("Không có mốc QA: lesson cần gọi self.mark_qa(...) ở cuối mỗi Hồi/Bước")
+    marks = json.loads(qa_ts.read_text(encoding="utf-8"))["marks"]
+    duration = float(ffprobe_json(video)["format"]["duration"])
+    out_dir = ROOT / "assets" / name
+    shutil.rmtree(out_dir, ignore_errors=True)
+    out_dir.mkdir(parents=True)
+    paths = []
+    for i, m in enumerate(marks, 1):
+        t = max(0.0, min(m["time"], duration) - 0.1)
+        tag = re.sub(r"[^\w\-]+", "_", m["tag"]).strip("_") or "mark"
+        png = out_dir / f"qa_{i:02d}_{tag}.png"
+        subprocess.run(["ffmpeg", "-y", "-v", "error", "-ss", f"{t:.3f}", "-i", str(video),
+                        "-frames:v", "1", str(png)], check=True)
+        paths.append(png)
+    print("\n===== ẢNH KEYFRAME QA - BẮT BUỘC MỞ XEM TỪNG ẢNH =====")
+    for p in paths:
+        print(p)
+
+
+def do_final(lesson: Path, name: str, scene: str, audio_dir: Path) -> None:
+    qa_ts = ROOT / "media" / f"{name}_final_timestamps.json"
+    raw = run_manim(lesson, scene, ROOT / "media" / f"{name}_final", "1080,1920", 60,
+                    f"{name}_raw", audio_dir, qa_ts)
+    out = ROOT / "output" / f"{name}_final.mp4"
+    master_video(raw, out)
+    report(out)
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("lesson", type=Path)
+    mode = ap.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--qa", action="store_true")
+    mode.add_argument("--final", action="store_true")
+    args = ap.parse_args()
+
+    lesson = args.lesson.resolve()
+    name = lesson.stem
+    segments, scene = load_lesson(lesson)
+    audio_dir = ROOT / "audio" / name
+    manifest = generate_lesson_audio(segments, audio_dir)  # --final: cache => không gọi lại edge-tts
+    total = sum(s["duration"] for s in manifest["segments"].values())
+    print(f"[tts] {len(segments)} đoạn, tổng thoại {total:.1f}s -> {audio_dir}")
+    (do_qa if args.qa else do_final)(lesson, name, scene, audio_dir)
+
+
+if __name__ == "__main__":
+    main()
