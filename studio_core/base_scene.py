@@ -9,7 +9,7 @@ from pathlib import Path
 from manim import Scene
 
 from .theme import (
-    BG, SAFE_X, ZONES, build_background, build_watermark,
+    BG, SAFE_X, ZONES, build_background, build_watermark, build_center_watermark,
 )
 
 PAUSE_NORMAL = 0.32
@@ -23,7 +23,8 @@ class StudioMathScene(Scene):
         self.camera.background_color = BG
         self.background = build_background()
         self.watermark = build_watermark()
-        self.add(self.background, self.watermark)  # z-index: nền -100, watermark 1000
+        self.center_watermark = build_center_watermark()
+        self.add(self.background, self.center_watermark, self.watermark)  # z: nền -100, logo giữa -50, chữ góc 1000
         audio_dir = os.environ.get("LESSON_AUDIO_DIR")
         self.audio_dir = Path(audio_dir) if audio_dir else None
         self.segments = {}
