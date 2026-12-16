@@ -3,9 +3,10 @@ from __future__ import annotations
 
 import os
 import subprocess
+from pathlib import Path
 
 from manim import (
-    BOLD, Line, RoundedRectangle, Rectangle, TexTemplate, Text, VGroup, config,
+    BOLD, ORIGIN, ImageMobject, Line, RoundedRectangle, Rectangle, TexTemplate, Text, VGroup, config,
 )
 
 # --------------------------------------------------------------------------- #
@@ -140,3 +141,19 @@ def build_watermark() -> VGroup:
                  WATERMARK_MAX_TOP - group.get_top()[1], 0])
     group.set_z_index(1000)
     return group
+
+
+CENTER_WM_PATH = Path(__file__).resolve().parent.parent / "assets" / "brand" / "logo_watermark.png"
+CENTER_WM_WIDTH = 5.4
+CENTER_WM_OPACITY = 0.05
+CENTER_WM_Z = -50   # ngay trên nền/lưới (-100), dưới mọi mobject bài giảng (z >= 0)
+
+
+def build_center_watermark():
+    """Logo chìm mờ ở chính giữa khung hình (nằm trên nền + lưới, dưới mọi nội dung)."""
+    logo = ImageMobject(str(CENTER_WM_PATH))
+    logo.set_width(CENTER_WM_WIDTH)
+    logo.move_to(ORIGIN)
+    logo.set_opacity(CENTER_WM_OPACITY)
+    logo.set_z_index(CENTER_WM_Z)
+    return logo
