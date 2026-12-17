@@ -6,7 +6,7 @@ from __future__ import annotations
 
 import numpy as np
 from manim import (
-    DOWN, LEFT, NORMAL, BOLD, Line, MathTex, RoundedRectangle, Text, VGroup,
+    DOWN, LEFT, NORMAL, BOLD, ITALIC, Line, MathTex, RoundedRectangle, Text, VGroup,
 )
 
 from .theme import (
@@ -23,14 +23,29 @@ PIN_MAX_RIGHT = 4.5 - 80 / 120   # cách mép phải >= 80px @1080
 _TALL_TOKENS = (r"\dfrac", r"\frac", r"\int", r"\sum", r"\sqrt", r"\prod", r"\binom", r"\lim", r"\left")
 
 
-def _text(s: str, size: float, color: str, weight=NORMAL) -> Text:
-    return Text(s, font=FONT_VI, font_size=size, color=color, weight=weight)
+SERIF_FONT = "Latin Modern Roman"   # nét chữ LaTeX, đủ dấu tiếng Việt
+SERIF_MATH_RATIO = 1.27             # x-height Latin Modern khớp Computer Modern
 
 
-def _baseline_text(s: str, size: float, color: str, weight, base_y: float) -> Text:
+def use_text_font(font: str, math_ratio: float) -> None:
+    """Đổi font chữ tiếng Việt cho toàn bộ typography (gọi 1 lần ở đầu file lesson)."""
+    global FONT_VI, MATH_RATIO
+    FONT_VI, MATH_RATIO = font, math_ratio
+
+
+def use_serif_text() -> None:
+    """Chế độ 'sách giáo khoa': toàn bộ chữ tiếng Việt dùng serif Latin Modern như LaTeX."""
+    use_text_font(SERIF_FONT, SERIF_MATH_RATIO)
+
+
+def _text(s: str, size: float, color: str, weight=NORMAL, slant=NORMAL) -> Text:
+    return Text(s, font=FONT_VI, font_size=size, color=color, weight=weight, slant=slant)
+
+
+def _baseline_text(s: str, size: float, color: str, weight, base_y: float, slant=NORMAL) -> Text:
     """Text đặt đúng baseline `base_y`, bất chấp dấu mũ cao hay chân chữ g,p,q,y."""
-    t = _text(s, size, color, weight)
-    probe = _text("x" + s, size, color, weight)
+    t = _text(s, size, color, weight, slant)
+    probe = _text("x" + s, size, color, weight, slant)
     off = probe[1:].get_bottom()[1] - probe[0].get_bottom()[1]  # độ thò xuống dưới baseline thật
     t.shift([0, base_y + off - t.get_bottom()[1], 0])
     return t
@@ -175,6 +190,60 @@ def align_equation_chain(eq_rows, anchor_sign: str = "=", top_y: float | None = 
         block.scale_to_fit_width(MAX_ROW_W)
         block.shift([LEFT_COL_X - block.get_left()[0], top_y - block.get_top()[1], 0])
     return block
+
+
+_GLUE_LEFT = ",.;:)!?"
+
+
+def make_paragraph(parts, width: float = MAX_ROW_W, text_size: float = 26, pitch: float | None = None,
+                   color: str = TEXT_MAIN, weight=NORMAL, indent: float = 0.0) -> VGroup:
+    """Đoạn văn chữ + LaTeX tự xuống dòng, thẳng baseline, lề trái LEFT_COL_X + indent.
+
+    parts: ("t", chữ) | ("i", chữ nghiêng) | ("b", chữ đậm) | ("m", LaTeX) | ("br",) xuống dòng;
+    phần tử thứ 3 (tuỳ chọn) là màu. Dấu , . ; : ) đầu chuỗi chữ được dính vào token trước.
+    Trả về VGroup các dòng (mỗi dòng là VGroup token).
+    """
+    ideal = MATH_RATIO * text_size
+    ref = _text("x", text_size, TEXT_MAIN, weight)
+    base_y, xmid_y = ref.get_bottom()[1], ref.get_center()[1]
+    space = 0.0048 * text_size
+    pitch = 0.0215 * text_size if pitch is None else pitch
+    width = width - indent
+    tokens = []
+    for part in parts:
+        kind = part[0]
+        if kind == "br":
+            tokens.append((None, False))
+            continue
+        content = part[1]
+        col = part[2] if len(part) > 2 else color
+        if kind in ("t", "i", "b"):
+            w = BOLD if kind == "b" else weight
+            sl = ITALIC if kind == "i" else NORMAL
+            for k, word in enumerate(content.split()):
+                glue = k == 0 and content[:1] in _GLUE_LEFT
+                tokens.append((_baseline_text(word, text_size, col, w, base_y, sl), glue))
+        elif kind == "m":
+            tokens.append((_baseline_math(content, ideal, col, base_y, xmid_y), False))
+        else:
+            raise ValueError(f"Loại phần tử không hợp lệ: {kind!r}")
+    lines, cursor = [[]], None
+    for mob, glue in tokens:
+        if mob is None:
+            lines.append([])
+            cursor = None
+            continue
+        x = 0.0 if cursor is None else cursor + (0.02 if glue else space)
+        if cursor is not None and not glue and x + mob.width > width:
+            lines.append([])
+            x = 0.0
+        mob.shift([x - mob.get_left()[0], 0, 0])
+        cursor = mob.get_right()[0]
+        lines[-1].append(mob)
+    rows = VGroup(*[VGroup(*ln) for ln in lines if ln])
+    for k, row in enumerate(rows):
+        row.shift([LEFT_COL_X + indent, -k * pitch, 0])
+    return rows
 
 
 def make_pin_note(parts) -> VGroup:

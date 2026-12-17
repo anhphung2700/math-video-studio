@@ -13,7 +13,8 @@ Framework dùng chung cho mọi dạng toán phổ thông (hình học 3D, Oxyz,
 ## API nhanh (studio_core)
 - `theme`: màu `BG, TEXT_MAIN, TEXT_SUB, NOTE_GRAY, HAIRLINE, BLUE/ORANGE/PURPLE/PINK(+_FILL, _FILL_OPACITY), TEAL, AMBER, ANS_BG, ANS_BORDER`;
   vùng `Z1_HEADER, Z2_STAGE, Z3_SOLUTION, Z4_BOTTOM_SAFE`, `LEFT_COL_X, MAX_ROW_W`.
-- `typography`: `make_title("Sentence case")`, `make_step_label("Bước 2 · ...")`, `make_pin_note([...])`,
+- `typography`: `use_serif_text()` (chữ Việt serif Latin Modern như LaTeX), `make_paragraph([...])` (đoạn văn tự xuống dòng),
+  `make_title("Sentence case")`, `make_step_label("Bước 2 · ...")`, `make_pin_note([...])`,
   `make_inline_row([("t","chữ",c),("m",r"LaTeX",c)])`, `layout_left_column`, `align_equation_chain`,
   `make_box` (câu hỏi / chốt bước / đáp án).
 - `math_kit`: `labeled_dot, studio_right_angle, studio_angle, dimension_brace, equal_ticks`,
@@ -65,6 +66,16 @@ Mục tiêu: như thầy giáo viết bảng/sách in, không phải slide quả
      Tránh gạch ý "•" cộc lốc liên tiếp, tránh dòng tiêu đề bước màu teal lặp lại trong Vùng 3 (đã có nhãn bước ở header).
    - CTA và chữ phụ dùng `TEXT_SUB`, kết câu bằng dấu chấm, không dồn dấu "!".
 
+## Cấu trúc & chuyển động bài giảng
+1. **Trích đề nguyên văn** (Hồi 1): gõ lại toàn văn đề bằng `make_paragraph` (chia 1-2 trang trong vùng `"vung2_3"`),
+   hiện bằng `Write`, rồi đọc tới đâu làm nổi đoạn đó (các đoạn khác mờ ~0.28). Không dùng ảnh chụp đề.
+2. **Tóm tắt đề** (Hồi 2): hình vẽ/bảng ở Vùng 2 + vài câu tóm tắt ngắn ở Vùng 3 + hộp câu hỏi.
+3. **Giải** (Hồi 3 theo Bước), **kết luận** (Hồi 4), **đáp số** (Hồi 5).
+- Chuyển động "viết mượt": chữ và công thức xuất hiện bằng `Write` (từng nét), nhiều dòng dùng `LaggedStart`;
+  chuyển bước bằng `FadeOut(..., shift=UP*0.08)` / `FadeIn(..., shift=UP*0.08)`. Hạn chế `FadeIn` khô cho chữ.
+- Mọi con số, tọa độ, phép tính, mũi tên đều viết bằng `MathTex` (kể cả số đơn lẻ trong câu: `M_("5")`).
+- Dấu câu sau công thức: đưa vào trong LaTeX (`"5 + 9 = 14."`, `"5{:}"`) để không bị hở khoảng trước dấu.
+
 ## Cấm tuyệt đối
 `Circumscribe`; `SurroundingRectangle` chạy viền; tiêu đề ALL CAPS 2 màu nối "&"; dải tóm tắt ngăn bằng "|";
 watermark dạng pill/khung bo tròn; bọc card từng dòng chữ; `arrange(RIGHT)` giữa `Text` và
@@ -81,6 +92,7 @@ watermark dạng pill/khung bo tròn; bọc card từng dòng chữ; `arrange(RI
 `theme`: hằng số `BG="#FAF8F4"`, `TEXT_MAIN="#1E293B"`, `TEXT_SUB="#64748B"`, `NOTE_GRAY="#475569"`, `TEAL`, `AMBER`, `ANS_BG`, `ANS_BORDER`, `HAIRLINE`, `GRID`;
 `SAFE_X=3.85`, `LEFT_COL_X=-3.78`, `MAX_ROW_W=7.56`; vùng (tuple y_trên, y_dưới):
 `Z1_HEADER=(6.08, 7.95)`, `Z2_STAGE=(-0.64, 5.76)`, `Z3_SOLUTION=(-5.76, -0.96)`, `Z4_BOTTOM_SAFE=(-8.0, -5.92)`;
+vùng ghép `"vung2_3"=(-5.76, 5.76)` chỉ cho trang toàn văn đề bài;
 `resolve_vi_font()`, `build_background()`, `build_watermark()`.
 
 `typography` (`STEP_LABEL_Y=7.12`, `TITLE_Y=6.48`, `HEADER_RULE_Y=6.00`, `PIN_Y=5.50`, `MATH_RATIO=1.33`):
@@ -89,6 +101,9 @@ watermark dạng pill/khung bo tròn; bọc card từng dòng chữ; `arrange(RI
 - `make_step_label(label)` - Text 22px `TEXT_SUB` ở y=7.12, căn lề trái
 - `layout_left_column(rows, top_y=-1.18, buff=0.30, indent=0.0)` - dòng rộng quá `MAX_ROW_W` tự co chữ
 - `align_equation_chain(eq_rows, anchor_sign="=", top_y=None, buff=0.30, math_size=36, color=TEXT_MAIN)`
+- `use_serif_text()` - gọi 1 lần ngay sau import; `SERIF_FONT="Latin Modern Roman"`, `MATH_RATIO` đổi thành 1.27
+- `make_paragraph(parts, width=MAX_ROW_W, text_size=26, pitch=None, color=TEXT_MAIN, weight=NORMAL, indent=0.0)` -
+  `parts` = `("t"|"i"|"b"|"m", nội_dung[, màu])` hoặc `("br",)`; trả VGroup các dòng, lề trái `LEFT_COL_X + indent`
 - `make_pin_note(parts)` - `parts` = list `("t"|"m", nội_dung)`, màu bị khóa `NOTE_GRAY`; ≤ 8 chữ; y=5.50, lề trái
 - `make_box(content, border_color=TEAL, fill_color="#FFFFFF", fill_opacity=0.94, pad_x=0.35, pad_y=0.22)` - `content` là Mobject (VGroup), căn giữa x=0
 

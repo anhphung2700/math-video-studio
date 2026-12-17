@@ -46,6 +46,7 @@ Z3_SOLUTION = (-5.76, -0.96)       # 56% -> 86%
 Z4_BOTTOM_SAFE = (-8.0, -5.92)     # 87% -> 100% (chỉ CTA nhẹ Hồi 1 & 5)
 ZONES = {
     "vung1": Z1_HEADER, "vung2": Z2_STAGE, "vung3": Z3_SOLUTION, "vung4": Z4_BOTTOM_SAFE,
+    "vung2_3": (Z3_SOLUTION[0], Z2_STAGE[1]),   # trang toàn văn đề bài (Hồi 1), không có hình vẽ
 }
 WATERMARK_MAX_RIGHT = 3.92
 WATERMARK_MAX_TOP = 7.35
