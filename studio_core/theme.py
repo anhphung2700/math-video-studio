@@ -25,7 +25,7 @@ BLUE, BLUE_FILL, BLUE_FILL_OPACITY = "#3B82F6", "#93C5FD", 0.35        # đườ
 ORANGE, ORANGE_FILL, ORANGE_FILL_OPACITY = "#F97316", "#FDBA74", 0.35  # đường phụ / dữ kiện B
 PURPLE, PURPLE_FILL, PURPLE_FILL_OPACITY = "#8B5CF6", "#DDD6FE", 0.45  # phần chung / điểm đặc biệt
 PINK, PINK_FILL, PINK_FILL_OPACITY = "#EC4899", "#FBCFE8", 0.45        # đối tượng thứ 4
-TEAL = "#0D9488"    # tiêu đề bước
+TEAL = "#0D9488"    # viền hộp câu hỏi / chốt bước
 AMBER = "#D97706"   # điểm nhấn
 ANS_BG = "#FEF3C7"
 ANS_BORDER = "#F59E0B"
@@ -43,7 +43,7 @@ MAX_ROW_W = 7.56                   # <= 88% khung hình
 Z1_HEADER = (6.08, 7.95)           # 0%  -> 12%
 Z2_STAGE = (-0.64, 5.76)           # 14% -> 54%
 Z3_SOLUTION = (-5.76, -0.96)       # 56% -> 86%
-Z4_BOTTOM_SAFE = (-8.0, -5.92)     # 87% -> 100% (chỉ CTA nhẹ Hồi 1 & 5)
+Z4_BOTTOM_SAFE = (-8.0, -5.92)     # 87% -> 100% (chỉ CTA nhẹ Hồi 1 & 6)
 ZONES = {
     "vung1": Z1_HEADER, "vung2": Z2_STAGE, "vung3": Z3_SOLUTION, "vung4": Z4_BOTTOM_SAFE,
     "vung2_3": (Z3_SOLUTION[0], Z2_STAGE[1]),   # trang toàn văn đề bài (Hồi 1), không có hình vẽ
