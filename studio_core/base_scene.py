@@ -1,4 +1,4 @@
-"""StudioMathScene: khung 5 hồi, thoại đồng bộ song song, kiểm tra bố cục & mốc QA."""
+"""StudioMathScene: khung 6 hồi, thoại đồng bộ song song, kiểm tra bố cục & mốc QA."""
 from __future__ import annotations
 
 import json

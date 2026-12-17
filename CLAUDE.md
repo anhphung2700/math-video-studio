@@ -13,29 +13,34 @@ Framework dùng chung cho mọi dạng toán phổ thông (hình học 3D, Oxyz,
 ## API nhanh (studio_core)
 - `theme`: màu `BG, TEXT_MAIN, TEXT_SUB, NOTE_GRAY, HAIRLINE, BLUE/ORANGE/PURPLE/PINK(+_FILL, _FILL_OPACITY), TEAL, AMBER, ANS_BG, ANS_BORDER`;
   vùng `Z1_HEADER, Z2_STAGE, Z3_SOLUTION, Z4_BOTTOM_SAFE`, `LEFT_COL_X, MAX_ROW_W`.
-- `typography`: `use_serif_text()` (chữ Việt serif Latin Modern như LaTeX), `make_paragraph([...])` (đoạn văn tự xuống dòng),
-  `make_title("Sentence case")`, `make_step_label("Bước 2 · ...")`, `make_pin_note([...])`,
+- `typography`: chữ Việt mặc định serif `Latin Modern Roman` như LaTeX (`use_serif_text()` chỉ còn để tương thích ngược),
+  `make_paragraph([...])` (đoạn văn tự xuống dòng), `make_title("Sentence case")` / `make_title("Hàm số $y = x^3$")`, `make_step_label("Bước 2 · ...")`, `make_pin_note([...])`,
   `make_inline_row([("t","chữ",c),("m",r"LaTeX",c)])`, `layout_left_column`, `align_equation_chain`,
-  `make_box` (câu hỏi / chốt bước / đáp án).
+  `make_box` (câu hỏi / chốt bước / đáp án), `smooth_write(mob)` (viết mượt), `smooth_reveal(mob)` (hiện mượt).
 - `math_kit`: `labeled_dot, studio_right_angle, studio_angle, dimension_brace, equal_ticks`,
-  `AxonometricProjector` (`p, cuboid, wireframe, face, shadow, ellipse, circle_edges, axes_xyz`), `lerp_points`,
+  `AxonometricProjector` (`p, cuboid, wireframe, face, shadow, ellipse, circle_edges, axes_xyz`),
+  `OrthoCamera3D` (`p, depth, rotated, depth_sort, sorted_faces, edge, wireframe, face, shadow, axes_xyz`),
+  `right_angle_3d, coord_projections_3d, sphere_3d, frustum_or_cone_3d`, `lerp_points`,
   `studio_axes, smooth_curve, sweeping_integral_area, moving_point_with_projections`, `pulse, flash_edge`.
 - `base_scene`: `self.speak(seg_id, *anims, pause=0.32|0.72)`, `self.assert_layout_safe(mob, "vung1..4", name)`,
   `self.mark_qa(tag)`. Pause 0.72 khi chuyển bước/hồi và trước đáp án cuối.
 
 ## Quy trình bắt buộc cho MỌI video
-1. Viết `lessons/<ten_bai>.py` đủ 5 hồi; đặt `self.mark_qa(...)` cuối mỗi Hồi/Bước và gọi
+1. Viết `lessons/<ten_bai>.py` đủ 6 hồi (mục "Cấu trúc 6 hồi" bên dưới); đặt `self.mark_qa(...)` cuối mỗi Hồi/Bước và gọi
    `self.assert_layout_safe(...)` cho mọi nhóm Vùng 3.
-2. Chạy `python build.py lessons/<ten_bai>.py --qa`.
-3. Mở xem TẤT CẢ ảnh `assets/<ten_bai>/qa_*.png`, kiểm 5 tiêu chí:
+2. Chạy `python build.py lessons/<ten_bai>.py --qa` (render QA `540x960 @ 15fps`).
+3. Mở xem TẤT CẢ ảnh `assets/<ten_bai>/qa_*.png`, kiểm 7 tiêu chí (a)–(g):
    (a) chữ-LaTeX thẳng baseline, không nhấp nhô;
    (b) toàn bộ Vùng 3 thẳng một trục lề trái `LEFT_COL_X`;
    (c) hình vẽ/nhãn đỉnh không đè nhau, nét khuất đứt mảnh đẹp;
    (d) watermark `GA TOÁN HỌC - pca` đủ dấu, chữ phẳng mờ, không bị đè;
    (e) không có `Circumscribe` hay card AI;
-   (f) header đúng phong cách sách in (Sentence case 1 màu, nhãn bước xám, kẻ mảnh), không dải "|", mỗi dòng ≤ 2 màu.
-   Có dù chỉ 1 lỗi thẩm mỹ nhỏ -> sửa file lesson, chạy lại `--qa` đến khi 10/10.
-4. QA đạt 10/10 -> `python build.py lessons/<ten_bai>.py --final` (xuất `output/<ten_bai>_final.mp4`),
+   (f) header đúng phong cách sách in (Sentence case 1 màu, nhãn bước xám, kẻ mảnh), không dải "|", mỗi dòng ≤ 2 màu;
+   (g) riêng bài 3D/Oxyz: không trùng đỉnh/chồng cạnh (tránh góc nhìn suy biến), đúng nét liền/nét đứt khuất,
+       góc vuông 3D đúng phối cảnh (`right_angle_3d`), tiếp xúc hình cầu & đường sinh silhouette chuẩn,
+       đường gióng Oxyz và mặt cắt 2D khớp tuyệt đối với khối 3D (bài không phải 3D: ghi "không áp dụng").
+   Có dù chỉ 1 lỗi thẩm mỹ nhỏ -> sửa file lesson, chạy lại `--qa` đến khi sạch 100% lỗi ở cả 7 tiêu chí.
+4. QA sạch 100% -> `python build.py lessons/<ten_bai>.py --final` (xuất `output/<ten_bai>_final.mp4`),
    commit + push lên GitHub, báo cáo thông số video (đường dẫn, thời lượng, độ phân giải, fps, bitrate, dung lượng).
 
 ## Luật bắt buộc bổ sung
@@ -47,10 +52,12 @@ Framework dùng chung cho mọi dạng toán phổ thông (hình học 3D, Oxyz,
 ## Phong cách trình bày: sách in Toán tối giản (không "template AI")
 Mục tiêu: như thầy giáo viết bảng/sách in, không phải slide quảng cáo.
 1. **Header**
-   - Tiêu đề Sentence case (chỉ viết hoa chữ đầu và tên riêng), 1 màu mực `#1E293B` duy nhất, ngắn 4-6 chữ,
-     căn lề trái `LEFT_COL_X`, chừa thoáng 2 bên. CẤM ALL CAPS, CẤM ghép 2 màu, CẤM dấu "&" / dấu ":" nối 2 vế.
+   - Tiêu đề Sentence case (chỉ viết hoa chữ đầu và tên riêng), 1 màu mực `#1E293B` duy nhất, ngắn 2–6 chữ,
+     căn lề trái `LEFT_COL_X`, chừa thoáng 2 bên. CẤM ALL CAPS, CẤM ghép 2 màu, CẤM dấu "&" / dấu ":" nối 2 vế
+     (`make_title` tự báo lỗi). Công thức trong tiêu đề kẹp giữa `$...$` (mỗi cụm tính 1 chữ), vd
+     `make_title(r"Bảng đèn LED $5 \times 5$")`: chữ serif đậm cỡ 42 + `MathTex` đậm, thẳng baseline, cùng 1 màu.
    - Nhãn bước siêu nhỏ màu xám `#64748B` ngay trên tiêu đề nếu cần (`make_step_label`), vd "Bước 2 · Hàm độ cao";
-     đổi nhãn bằng `FadeOut(cũ), FadeIn(mới)` khi chuyển hồi/bước. Tiêu đề giữ nguyên cả video.
+     đổi nhãn bằng `FadeOut(cũ), smooth_reveal(mới)` khi chuyển hồi/bước. Tiêu đề giữ nguyên cả video.
    - 1 đường kẻ ngang mảnh `#CBD5E1` (đã có sẵn trong `make_title`) tách header với hình vẽ.
 2. **Không còn dải tóm tắt kiểu "A | B | C | D"** (`make_strip_summary` đã bị xóa).
    - Không nhồi nhiều điều kiện/ký hiệu nhiều màu lên một thanh ngang.
@@ -66,15 +73,44 @@ Mục tiêu: như thầy giáo viết bảng/sách in, không phải slide quả
      Tránh gạch ý "•" cộc lốc liên tiếp, tránh dòng tiêu đề bước màu teal lặp lại trong Vùng 3 (đã có nhãn bước ở header).
    - CTA và chữ phụ dùng `TEXT_SUB`, kết câu bằng dấu chấm, không dồn dấu "!".
 
-## Cấu trúc & chuyển động bài giảng
-1. **Trích đề nguyên văn** (Hồi 1): gõ lại toàn văn đề bằng `make_paragraph` (chia 1-2 trang trong vùng `"vung2_3"`),
-   hiện bằng `Write`, rồi đọc tới đâu làm nổi đoạn đó (các đoạn khác mờ ~0.28). Không dùng ảnh chụp đề.
-2. **Tóm tắt đề** (Hồi 2): hình vẽ/bảng ở Vùng 2 + vài câu tóm tắt ngắn ở Vùng 3 + hộp câu hỏi.
-3. **Giải** (Hồi 3 theo Bước), **kết luận** (Hồi 4), **đáp số** (Hồi 5).
-- Chuyển động "viết mượt": chữ và công thức xuất hiện bằng `Write` (từng nét), nhiều dòng dùng `LaggedStart`;
-  chuyển bước bằng `FadeOut(..., shift=UP*0.08)` / `FadeIn(..., shift=UP*0.08)`. Hạn chế `FadeIn` khô cho chữ.
+## Cấu trúc 6 hồi bắt buộc cho mọi bài
+1. **Hồi 1 – Hook 3s & toàn văn đề**: câu thoại đầu tiên là 1 câu Hook hot trend 10–16 chữ hợp dạng bài
+   (cảnh báo bẫy / trực giác 3D–Oxyz / đề dài hóa gọn / tối ưu thực tế / mẹo lật ngược).
+   CẤM mở bài kiểu "Xin chào các bạn...", "Hôm nay chúng ta cùng giải...". Đồng thời viết mượt tiêu đề
+   (`smooth_write`) rồi trích toàn văn đề bằng `make_paragraph` (chia 1-2 trang trong vùng `"vung2_3"`),
+   đọc tới đâu làm sáng đoạn đó, các đoạn khác mờ 0.28. Không dùng ảnh chụp đề.
+2. **Hồi 2 – Tóm tắt & dựng hình**: ẩn mượt đề (`FadeOut(..., shift=UP*0.3)`), dựng hình vẽ/bảng ở Vùng 2 gắn đủ
+   thông số + vài câu tóm tắt ngắn ở Vùng 3 + hộp câu hỏi (`make_box`).
+3. **Hồi 3–4 – Định hướng & giải chi tiết 5 nấc, không nhảy cóc**: mỗi bước tính đi đủ
+   *lý do ngắn -> công thức tổng quát -> đối chiếu thông số trên hình -> thay số cụ thể -> rút gọn từng bước -> chốt kết quả*.
+   Bài hình không gian 3D / chóp cụt / khối tròn xoay luôn bổ sung góc nhìn mặt cắt 2D phóng to.
+   Tối đa 4–5 dòng mỗi màn hình Vùng 3.
+4. **Hồi 5 – Tổng kết khung tư duy**: 2–3 câu chốt cách nghĩ dùng lại được cho dạng bài.
+5. **Hồi 6 – Chốt đáp án & CTA (bắt buộc)**: hộp đáp án `make_box(..., border_color=ANS_BORDER, fill_color=ANS_BG)`
+   + dòng CTA `TEXT_SUB` ở Vùng 4 + 1 câu thoại tự nhiên mời theo dõi kênh **Ga Toán Học**, kết câu bằng dấu chấm.
+
+## Chuyển động bài giảng
+- Chuyển động "viết mượt": chữ và công thức xuất hiện bằng `smooth_write(mob)` (= `Write(mob, rate_func=smooth)`,
+  `MathTex` mặc định `lag_ratio=0.06`) thay vì `Write` mặc định `linear` của Manim; nhiều dòng dùng `LaggedStart`.
+- Chuyển bước bằng `FadeOut(..., shift=UP*0.08)` / `smooth_reveal(...)` (= `FadeIn(..., shift=UP*0.08, rate_func=smooth)`).
+  Hạn chế `FadeIn` khô cho chữ.
 - Mọi con số, tọa độ, phép tính, mũi tên đều viết bằng `MathTex` (kể cả số đơn lẻ trong câu: `M_("5")`).
 - Dấu câu sau công thức: đưa vào trong LaTeX (`"5 + 9 = 14."`, `"5{:}"`) để không bị hở khoảng trước dấu.
+
+## Chuẩn dựng hình 3D & Oxyz chính xác tuyệt đối
+- Tính 100% đỉnh, chân đường cao, tâm, tiếp điểm, giao tuyến bằng tọa độ thực R^3 (`np.array`) và chạy `assert`
+  hình học (vuông góc `abs(np.dot(u, v)) < 1e-9`, tiếp xúc, khoảng cách, thuộc mặt phẳng) trước khi render.
+  CẤM ước lượng tọa độ 2D trên hình 3D; mọi điểm vẽ đều qua `proj.p(x, y, z)`.
+- Góc vuông trong không gian: BẮT BUỘC `right_angle_3d(proj, đỉnh, u, v)` (hình bình hành đúng phối cảnh).
+  CẤM dùng `studio_right_angle` 2D cho góc trên mặt nghiêng 3D.
+- Điểm trong Oxyz: BẮT BUỘC `coord_projections_3d(proj, M)` (đường gióng đứt M -> H(x0, y0, 0) -> 2 trục, M -> Oz).
+- Khối 3D phức tạp: `OrthoCamera3D` + tô mặt theo `depth_sort`/`sorted_faces` (mặt xa vẽ trước) + `shadow` đáy
+  + nét khuất `edge(..., hidden=True)` (DashedLine mảnh). Khối tròn xoay: `frustum_or_cone_3d` (nón / trụ / nón cụt,
+  đường sinh biên tiếp xúc chính xác) và `sphere_3d` (đường bao + xích đạo trước liền sau đứt) để không sai
+  tiếp tuyến silhouette hay xuyên thành.
+- Khuyến khích xoay nhẹ góc nhìn 15–30° (`ValueTracker` + `always_redraw(lambda: ... cam.rotated(t.get_value()))`)
+  hoặc tô sáng mặt phẳng thiết diện trên khối 3D trước khi tách sang mặt cắt 2D phóng to, giữ nguyên màu và ký hiệu điểm.
+- Chọn góc nhìn sao cho không có 2 đỉnh trùng ảnh hay 2 cạnh chồng nhau (kiểm bằng khoảng cách ảnh 2D > 0.15).
 
 ## Cấm tuyệt đối
 `Circumscribe`; `SurroundingRectangle` chạy viền; tiêu đề ALL CAPS 2 màu nối "&"; dải tóm tắt ngăn bằng "|";
@@ -82,26 +118,34 @@ watermark dạng pill/khung bo tròn; bọc card từng dòng chữ; `arrange(RI
 `MathTex` (dùng `make_inline_row`); nhét tiếng Việt dài vào `MathTex`; bỏ qua bước xem ảnh QA.
 
 ## Ghi chú kỹ thuật
-- Cần: manim, edge-tts, ffmpeg, LaTeX (texlive), font Be Vietnam Pro (fallback DejaVu Sans).
-- `MATH_RATIO = 1.33` (không phải 1.18) để x-height công thức khớp chữ Be Vietnam Pro.
-- Giọng mặc định mới: `rate="+8%"`, `pitch="-2Hz"`, `pause=0.32` (câu thường) và `0.72` (chuyển bước/hồi).
-- TTS: nam `vi-VN-NamMinhNeural` (rate `+8%`, pitch `-2Hz`; pause mặc định 0.32s), tuần tự, cache SHA-256 trong `audio/<ten_bai>/` (không commit).
-- Dung lượng > 48MB tự nén lại (crf 14, rồi 16/18) để GitHub không từ chối.
+- Cần: manim, edge-tts, ffmpeg, LaTeX (texlive, có font OpenType `Latin Modern Roman`), font Be Vietnam Pro
+  cho watermark (fallback DejaVu Sans).
+- Chữ Việt mặc định `Latin Modern Roman` với `MATH_RATIO = 1.27` (x-height khớp Computer Modern);
+  nếu tự đổi sang sans bằng `use_text_font(SANS_FONT, SANS_MATH_RATIO)` thì `MATH_RATIO = 1.33`.
+- Nền kem `#FAF8F4` + lưới siêu mảnh `#E5E7EB` (bước 0.5, opacity 0.45).
+- Giọng mặc định: `rate="+8%"`, `pitch="-2Hz"`, `pause=0.32` (câu thường) và `0.72` (chuyển bước/hồi).
+- TTS: nam `vi-VN-NamMinhNeural`, tuần tự, cache SHA-256 trong `audio/<ten_bai>/` (không commit).
+- Audio mastering: `highpass 75 Hz`, `EQ +2.2 dB @ 3.2 kHz`, `loudnorm -14 LUFS` (TP -1.5), `AAC 256k` 48 kHz.
+- Video: QA `540x960 @ 15fps`; final `1080x1920 @ 60fps`, x264 `crf 12`; nếu > 48 MB tự nén lại `crf 14`, rồi `16`/`18`
+  để GitHub không từ chối.
 
 ## Chữ ký hàm (studio_core)
 `theme`: hằng số `BG="#FAF8F4"`, `TEXT_MAIN="#1E293B"`, `TEXT_SUB="#64748B"`, `NOTE_GRAY="#475569"`, `TEAL`, `AMBER`, `ANS_BG`, `ANS_BORDER`, `HAIRLINE`, `GRID`;
-`SAFE_X=3.85`, `LEFT_COL_X=-3.78`, `MAX_ROW_W=7.56`; vùng (tuple y_trên, y_dưới):
+`SAFE_X=3.85`, `LEFT_COL_X=-3.78`, `MAX_ROW_W=7.56`; vùng (tuple y_thấp, y_cao):
 `Z1_HEADER=(6.08, 7.95)`, `Z2_STAGE=(-0.64, 5.76)`, `Z3_SOLUTION=(-5.76, -0.96)`, `Z4_BOTTOM_SAFE=(-8.0, -5.92)`;
 vùng ghép `"vung2_3"=(-5.76, 5.76)` chỉ cho trang toàn văn đề bài;
 `resolve_vi_font()`, `build_background()`, `build_watermark()`.
 
-`typography` (`STEP_LABEL_Y=7.12`, `TITLE_Y=6.48`, `HEADER_RULE_Y=6.00`, `PIN_Y=5.50`, `MATH_RATIO=1.33`):
+`typography` (`STEP_LABEL_Y=7.12`, `TITLE_Y=6.48`, `HEADER_RULE_Y=6.00`, `PIN_Y=5.50`, `FONT_VI="Latin Modern Roman"`, `MATH_RATIO=1.27`):
 - `make_inline_row(parts, text_size=30, math_size=None, buff=0.13, weight=NORMAL)` - `parts` = list `("t"|"m", nội_dung, màu)` (BẮT BUỘC đủ 3 phần tử)
-- `make_title(title)` - 1 chuỗi Sentence case 2-6 chữ, 1 màu `TEXT_MAIN`; trả VGroup(chữ, đường kẻ `HAIRLINE` y=6.00); báo lỗi nếu ALL CAPS
+- `make_title(title)` - 1 chuỗi Sentence case 2–6 chữ (mỗi cụm `$...$` tính 1 chữ), đậm cỡ 42, 1 màu `TEXT_MAIN`;
+  trả VGroup(chữ hoặc hàng chữ+MathTex, đường kẻ `HAIRLINE` y=6.00); báo lỗi nếu ALL CAPS, có "&" hoặc ":" ngoài `$...$`
 - `make_step_label(label)` - Text 22px `TEXT_SUB` ở y=7.12, căn lề trái
 - `layout_left_column(rows, top_y=-1.18, buff=0.30, indent=0.0)` - dòng rộng quá `MAX_ROW_W` tự co chữ
 - `align_equation_chain(eq_rows, anchor_sign="=", top_y=None, buff=0.30, math_size=36, color=TEXT_MAIN)`
-- `use_serif_text()` - gọi 1 lần ngay sau import; `SERIF_FONT="Latin Modern Roman"`, `MATH_RATIO` đổi thành 1.27
+- `use_serif_text()` - không còn bắt buộc (serif đã là mặc định), giữ cho lesson cũ; `use_text_font(font, math_ratio)` để đổi font
+- `smooth_write(mob, lag_ratio=None, **kwargs)` -> `Write(mob, rate_func=smooth, ...)`; `MathTex` mặc định `lag_ratio=0.06`
+- `smooth_reveal(mob, **kwargs)` -> `FadeIn(mob, shift=UP*0.08, rate_func=smooth)`
 - `make_paragraph(parts, width=MAX_ROW_W, text_size=26, pitch=None, color=TEXT_MAIN, weight=NORMAL, indent=0.0)` -
   `parts` = `("t"|"i"|"b"|"m", nội_dung[, màu])` hoặc `("br",)`; trả VGroup các dòng, lề trái `LEFT_COL_X + indent`
 - `make_pin_note(parts)` - `parts` = list `("t"|"m", nội_dung)`, màu bị khóa `NOTE_GRAY`; ≤ 8 chữ; y=5.50, lề trái
@@ -116,6 +160,16 @@ vùng ghép `"vung2_3"=(-5.76, 5.76)` chỉ cho trang toàn văn đề bài;
 - `AxonometricProjector(origin=(0,0,0), scale=1.0, angle_x=210deg, angle_y=-30deg, ratios=(1,1,1))`: `p(x,y,z)`, `pts`, `edge(a,b,color,hidden)`,
   `wireframe(vertices, edges, hidden_edges=(), color)`, `cuboid(dx,dy,dz,color,fill_color,show_hidden)`, `face(pts3,color,opacity)`,
   `shadow(pts3,opacity)`, `ellipse(center,r,color,plane,fill_color,fill_opacity)`, `circle_edges(center,r,color,plane)`, `axes_xyz(length,color,font_size)`
+- `OrthoCamera3D(origin=(0,0,0), scale=1.0, azim=-58deg, elev=22deg)`: chiếu trực chuẩn thật, Oz thẳng đứng;
+  thuộc tính `right, up, view_dir`; `p(x,y,z)`, `pts`, `depth(pt3)` (lớn = gần mắt), `rotated(d_azim, d_elev)`,
+  `depth_sort([(pts3, mob), ...])`, `sorted_faces(faces3, color, opacity)`, `edge`, `wireframe`, `face`,
+  `shadow(pts3, opacity, floor_z=None)`, `axes_xyz(length, color, font_size)`
+- `right_angle_3d(proj, vertex, u_dir, v_dir, size=0.25, color=TEXT_SUB, stroke_width=2.0, check=True)` - báo lỗi nếu u, v không vuông góc
+- `coord_projections_3d(proj, pt3, color=TEXT_SUB, show_axes_ticks=True)` -> VGroup có `.foot`, `.ticks`
+- `sphere_3d(proj, center, radius, color=BLUE, fill_color=BLUE_FILL, fill_opacity=0.22, show_equator=True)` -> `.outline`, `.equator`, `.center_dot`
+- `frustum_or_cone_3d(proj, base_center, r_bot, height, r_top=0.0, color=BLUE, fill_color=BLUE_FILL, fill_opacity=0.14)`
+  -> `.fill`, `.base`, `.top`, `.generators`, `.tangent_params`, `.tangent_points` (trục song song Oz)
+  (mọi hàm `proj` nhận cả `AxonometricProjector` lẫn `OrthoCamera3D`)
 - `lerp_points(pts_3d, pts_2d, alpha)`
 - `studio_axes(x_range, y_range, x_length, y_length)` -> Axes
 - `smooth_curve(axes, func, x_min, x_max, color=BLUE, num_points=450)`

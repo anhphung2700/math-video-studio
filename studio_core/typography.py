@@ -6,25 +6,28 @@ from __future__ import annotations
 
 import numpy as np
 from manim import (
-    DOWN, LEFT, NORMAL, BOLD, ITALIC, Line, MathTex, RoundedRectangle, Text, VGroup,
+    DOWN, LEFT, NORMAL, BOLD, ITALIC, UP, FadeIn, Line, MathTex, RoundedRectangle, Text, VGroup,
+    Write, smooth,
 )
 
 from .theme import (
     HAIRLINE, LEFT_COL_X, MAX_ROW_W, NOTE_GRAY, TEAL, TEXT_MAIN, TEXT_SUB, Z3_SOLUTION, resolve_vi_font,
 )
 
-FONT_VI = resolve_vi_font()
-MATH_RATIO = 1.33  # khớp x-height Be Vietnam Pro với Computer Modern (1.18 làm công thức nhỏ hơn chữ ~30%)
+SERIF_FONT = "Latin Modern Roman"   # nét chữ LaTeX, đủ dấu tiếng Việt
+SERIF_MATH_RATIO = 1.27             # x-height Latin Modern khớp Computer Modern
+SANS_FONT = resolve_vi_font()       # Be Vietnam Pro (fallback DejaVu Sans) - chỉ dùng khi gọi use_text_font
+SANS_MATH_RATIO = 1.33              # x-height Be Vietnam Pro khớp Computer Modern
+
+# Mặc định: font sách in LaTeX cho mọi bài (watermark trong theme.py vẫn giữ Be Vietnam Pro).
+FONT_VI = SERIF_FONT
+MATH_RATIO = SERIF_MATH_RATIO
 STEP_LABEL_Y = 7.12
 TITLE_Y = 6.48
 HEADER_RULE_Y = 6.00
 PIN_Y = 5.50
 PIN_MAX_RIGHT = 4.5 - 80 / 120   # cách mép phải >= 80px @1080
 _TALL_TOKENS = (r"\dfrac", r"\frac", r"\int", r"\sum", r"\sqrt", r"\prod", r"\binom", r"\lim", r"\left")
-
-
-SERIF_FONT = "Latin Modern Roman"   # nét chữ LaTeX, đủ dấu tiếng Việt
-SERIF_MATH_RATIO = 1.27             # x-height Latin Modern khớp Computer Modern
 
 
 def use_text_font(font: str, math_ratio: float) -> None:
@@ -34,8 +37,28 @@ def use_text_font(font: str, math_ratio: float) -> None:
 
 
 def use_serif_text() -> None:
-    """Chế độ 'sách giáo khoa': toàn bộ chữ tiếng Việt dùng serif Latin Modern như LaTeX."""
+    """Chế độ 'sách giáo khoa' (nay đã là mặc định): giữ lại để tương thích ngược với lesson cũ."""
     use_text_font(SERIF_FONT, SERIF_MATH_RATIO)
+
+
+# --------------------------------------------------------------------------- #
+# Nét viết mượt (thay Write mặc định rate_func=linear của Manim)
+# --------------------------------------------------------------------------- #
+def smooth_write(mob, lag_ratio: float | None = None, **kwargs) -> Write:
+    """Write có gia tốc mượt (rate_func=smooth); MathTex mặc định lag_ratio=0.06."""
+    if lag_ratio is None and isinstance(mob, MathTex):
+        lag_ratio = 0.06
+    if lag_ratio is not None:
+        kwargs["lag_ratio"] = lag_ratio
+    kwargs.setdefault("rate_func", smooth)
+    return Write(mob, **kwargs)
+
+
+def smooth_reveal(mob, **kwargs) -> FadeIn:
+    """Hiện mượt cho chuyển đoạn / nhãn bước: FadeIn trượt nhẹ lên 0.08."""
+    kwargs.setdefault("shift", UP * 0.08)
+    kwargs.setdefault("rate_func", smooth)
+    return FadeIn(mob, **kwargs)
 
 
 def _text(s: str, size: float, color: str, weight=NORMAL, slant=NORMAL) -> Text:
@@ -99,20 +122,55 @@ def make_inline_row(parts, text_size: float = 30, math_size: float | None = None
     return row
 
 
-def make_title(title: str) -> VGroup:
-    """Tiêu đề kiểu sách in: Sentence case, 1 màu mực #1E293B, 3-6 chữ, căn lề trái LEFT_COL_X.
+TITLE_SIZE = 42
 
+
+def _split_dollar(title: str):
+    """Tách 'chữ $LaTeX$ chữ' -> [("t", ...), ("m", ...), ...]; báo lỗi nếu thiếu dấu $ đóng."""
+    pieces = title.split("$")
+    if len(pieces) % 2 == 0:
+        raise ValueError(f"Tiêu đề thiếu dấu $ đóng công thức: {title!r}")
+    parts = []
+    for k, piece in enumerate(pieces):
+        if k % 2 == 0:
+            if piece.strip():
+                parts.append(("t", piece.strip()))
+        else:
+            if not piece.strip():
+                raise ValueError(f"Công thức rỗng giữa $...$: {title!r}")
+            parts.append(("m", piece.strip()))
+    return parts
+
+
+def make_title(title: str) -> VGroup:
+    """Tiêu đề kiểu sách in: Sentence case, 1 màu mực #1E293B, 2-6 chữ, căn lề trái LEFT_COL_X.
+
+    Chuỗi có thể chứa công thức giữa `$...$`, vd "Bảng đèn LED $5 \\times 5$" hay "Hàm số $y = x^3$":
+    chữ serif đậm cỡ 42 + MathTex đậm ghép thẳng baseline, cùng 1 màu TEXT_MAIN; mỗi cụm $...$ tính 1 chữ.
+    Cấm ALL CAPS, cấm dấu "&" và dấu ":" nối 2 vế (xét phần chữ ngoài $...$).
     Trả về VGroup(chữ tiêu đề, đường kẻ mảnh #CBD5E1 ngăn header với hình vẽ).
     Nhãn bước nhỏ phía trên: dùng `make_step_label`.
     """
     if not isinstance(title, str):
         raise TypeError("make_title nhận 1 chuỗi duy nhất (không ghép 2 đoạn/2 màu)")
-    words = title.split()
-    if not 2 <= len(words) <= 6:
-        raise ValueError(f"Tiêu đề nên 3-6 chữ, đang có {len(words)}: {title!r}")
-    if title.upper() == title and any(c.isalpha() for c in title):
+    parts = _split_dollar(title)
+    plain = " ".join(c for k, c in parts if k == "t")
+    n_words = sum(len(c.split()) if k == "t" else 1 for k, c in parts)
+    if not 2 <= n_words <= 6:
+        raise ValueError(f"Tiêu đề nên 2-6 chữ, đang có {n_words}: {title!r}")
+    if plain.upper() == plain and any(c.isalpha() for c in plain):
         raise ValueError(f"Cấm tiêu đề ALL CAPS, dùng Sentence case: {title!r}")
-    text = _baseline_text(title, 42, TEXT_MAIN, BOLD, 0.0)
+    if "&" in plain:
+        raise ValueError(f"Cấm dấu '&' nối 2 vế trong tiêu đề: {title!r}")
+    if ":" in plain:
+        raise ValueError(f"Cấm dấu ':' nối 2 vế trong tiêu đề: {title!r}")
+    if all(k == "t" for k, _ in parts):
+        text = _baseline_text(title.strip(), TITLE_SIZE, TEXT_MAIN, BOLD, 0.0)
+    else:
+        text = make_inline_row(
+            [(k, c if k == "t" else r"\boldsymbol{" + c + "}", TEXT_MAIN) for k, c in parts],
+            text_size=TITLE_SIZE, buff=0.24, weight=BOLD,
+        )
     if text.width > MAX_ROW_W:
         text.scale_to_fit_width(MAX_ROW_W)
     text.shift([LEFT_COL_X - text.get_left()[0], TITLE_Y - text.get_center()[1], 0])
