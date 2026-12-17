@@ -9,7 +9,7 @@ import subprocess
 from pathlib import Path
 
 VOICE = "vi-VN-NamMinhNeural"
-RATE = "+0%"
+RATE = "+8%"
 PITCH = "-2Hz"
 GAP_SECONDS = 0.6
 MAX_RETRIES = 6
