@@ -6,7 +6,7 @@ import subprocess
 from pathlib import Path
 
 from manim import (
-    BOLD, ORIGIN, ImageMobject, Line, RoundedRectangle, Rectangle, TexTemplate, Text, VGroup, config,
+    ORIGIN, ImageMobject, Line, Rectangle, TexTemplate, Text, VGroup, config,
 )
 
 # --------------------------------------------------------------------------- #
@@ -30,6 +30,7 @@ AMBER = "#D97706"   # điểm nhấn
 ANS_BG = "#FEF3C7"
 ANS_BORDER = "#F59E0B"
 HAIRLINE = "#CBD5E1"
+NOTE_GRAY = "#475569"   # ghi chú ghim 1 cụm ngắn (xám đậm)
 
 # --------------------------------------------------------------------------- #
 # Bố cục 4 vùng chuẩn 9:16 (đơn vị Manim; y từ -8.0 đến +8.0)
@@ -45,9 +46,11 @@ Z3_SOLUTION = (-5.76, -0.96)       # 56% -> 86%
 Z4_BOTTOM_SAFE = (-8.0, -5.92)     # 87% -> 100% (chỉ CTA nhẹ Hồi 1 & 5)
 ZONES = {
     "vung1": Z1_HEADER, "vung2": Z2_STAGE, "vung3": Z3_SOLUTION, "vung4": Z4_BOTTOM_SAFE,
+    "vung2_3": (Z3_SOLUTION[0], Z2_STAGE[1]),   # trang toàn văn đề bài (Hồi 1), không có hình vẽ
 }
 WATERMARK_MAX_RIGHT = 3.92
 WATERMARK_MAX_TOP = 7.35
+WATERMARK_OPACITY = 0.5
 
 # --------------------------------------------------------------------------- #
 # Font tiếng Việt
@@ -119,24 +122,13 @@ def build_background() -> VGroup:
 
 
 def build_watermark() -> VGroup:
-    """Huy hiệu `GA TOÁN HỌC - pca` góc trên phải, trong vùng an toàn."""
-    opacity = 0.85
+    """Nhãn `GA TOÁN HỌC - pca` góc trên phải: chữ phẳng nhỏ, mảnh, mờ ~50%, không khung."""
     text = Text(
         "GA TOÁN HỌC - pca",
-        font=BRAND_FONT, font_size=18,
-        t2c={"GA TOÁN HỌC": "#1D4ED8", "-": "#94A3B8", "pca": "#EA580C"},
-        t2w={"GA TOÁN HỌC": BOLD, "pca": "ULTRABOLD"},
+        font=BRAND_FONT, font_size=16, color=TEXT_SUB,
     )
-    text.set_opacity(opacity)
-    badge = RoundedRectangle(
-        corner_radius=0.18,
-        width=text.width + 0.40, height=text.height + 0.15,
-        fill_color="#FFFFFF", fill_opacity=0.92 * opacity,
-        stroke_color="#BFDBFE", stroke_width=1.4, stroke_opacity=opacity,
-    )
-    text.move_to(badge)
-    group = VGroup(badge, text)
-    group.move_to([0, 0, 0])
+    text.set_opacity(WATERMARK_OPACITY)
+    group = VGroup(text)
     group.shift([WATERMARK_MAX_RIGHT - group.get_right()[0],
                  WATERMARK_MAX_TOP - group.get_top()[1], 0])
     group.set_z_index(1000)
@@ -145,7 +137,7 @@ def build_watermark() -> VGroup:
 
 CENTER_WM_PATH = Path(__file__).resolve().parent.parent / "assets" / "brand" / "logo_watermark.png"
 CENTER_WM_WIDTH = 5.4
-CENTER_WM_OPACITY = 0.05
+CENTER_WM_OPACITY = 0.03   # rất nhẹ để không làm giảm tương phản công thức đè lên
 CENTER_WM_Z = -50   # ngay trên nền/lưới (-100), dưới mọi mobject bài giảng (z >= 0)
 
 
