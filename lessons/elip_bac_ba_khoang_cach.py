@@ -100,37 +100,37 @@ class ElipBacBaKhoangCachScene(StudioMathScene):
         tan_A = DashedLine(P(-5.3, 1.8 - 0.8 * 1.3), P(-2.3, 1.8 + 0.8 * 1.7),
                            color=ORANGE, stroke_opacity=0.85, stroke_width=2.6)
 
-        title = make_title("KHOẢNG CÁCH CỰC ĐẠI:", "ELIP & HÀM BẬC BA")
-        strip = make_strip_summary([T("Elip"), M_(r"2a = 10,\, 2b = 6", BLUE), T("|"), M_("(C)", ORANGE),
-                                  T("bậc ba tiếp xúc (E) tại"), M_("A, B"), T("|"), T("Tìm"),
-                                  M_(r"d_{\max}(M, AB)", PURPLE)])
+        title = make_title("Khoảng cách cực đại")
+        pin = make_pin_note([T("Tìm"), M_(r"d_{\max}"), T("với"), M_("M"), T("trên cung"), M_("AB")])
+        step = make_step_label("Mở đầu")
 
         # ================= HỒI 1 =================
-        self.add(title)
+        self.add(title, step)
         self.speak("s1_1", LaggedStart(Create(axes), Create(ellipse), Create(curve),
                                        FadeIn(fig_AB), Create(AB), lag_ratio=0.35), pause=0.38)
-        q_box = make_box(VGroup(row(T("Tính khoảng cách lớn nhất"), M_("d", TEAL)),
+        q_box = make_box(VGroup(row(T("Tính khoảng cách lớn nhất"), M_("d")),
                                 row(T("từ cung"), M_("AB"), T("đến đoạn"), M_("AB"))
                                 ).arrange(DOWN, buff=0.18),
                          border_color=TEAL)
         q_box.move_to([0, -2.6, 0])
-        cta1 = row(T("Theo dõi từng bước giải nhé!", TEAL)).move_to([0, -6.8, 0])
+        cta1 = row(T("Cùng xem từng bước giải nhé.", TEXT_SUB)).move_to([0, -6.8, 0])
         self.assert_layout_safe(q_box, "vung3", "q_box")
         self.speak("s1_2", FadeIn(q_box), FadeIn(cta1), pause=0.85)
         self.mark_qa("hoi1_mo_dau")
 
         # ================= HỒI 2 =================
-        r1 = row(T("• Elip (E): trục lớn"), M_(r"10\text{ m}", BLUE), T(", trục bé"), M_(r"6\text{ m}", BLUE))
-        r2 = row(T("• (C):"), M_(r"y = mx^3 + nx^2 + px + q", ORANGE), T(", tâm đối xứng"), M_("O", ORANGE))
-        r3 = row(T("• Tiếp xúc (E) tại"), M_("A, B"), T("ứng với"), M_("F_1, F_2"))
+        r1 = row(T("Elip (E) có trục lớn"), M_(r"10\text{ m}", BLUE), T("và trục bé"), M_(r"6\text{ m}", BLUE))
+        r2 = row(T("(C):"), M_(r"y = mx^3 + nx^2 + px + q", ORANGE), T("đối xứng qua"), M_("O"))
+        r3 = row(T("(C) tiếp xúc (E) tại"), M_("A, B"), T("ứng với"), M_("F_1, F_2"))
+        step2 = make_step_label("Đề bài · Dữ kiện")
         g2 = layout_left_column([r1, r2, r3])
         self.assert_layout_safe(g2, "vung3", "hoi2")
-        self.speak("s2_1", FadeOut(q_box), FadeOut(cta1), pulse(ellipse), FadeIn(dim10), FadeIn(dim6),
+        self.speak("s2_1", FadeOut(q_box), FadeOut(cta1), FadeOut(step), FadeIn(step2), pulse(ellipse), FadeIn(dim10), FadeIn(dim6),
                    FadeIn(r1), pause=0.38)
         self.speak("s2_2", flash_edge(curve), pulse(dot_O), FadeIn(r2), pause=0.38)
         self.speak("s2_3", FadeIn(foci), pulse(dot_A), pulse(dot_B), FadeIn(r3), pause=0.38)
-        end_box = make_box(VGroup(row(T("Tìm"), M_(r"d = \max d(M, AB)", TEAL)),
-                                  row(T("với"), M_(r"M \in", INK), T("cung"), M_("AB"),
+        end_box = make_box(VGroup(row(T("Tìm"), M_(r"d = \max d(M, AB)")),
+                                  row(T("với"), M_(r"M \in"), T("cung"), M_("AB"),
                                       T("(làm tròn 0,01)"))).arrange(DOWN, buff=0.18),
                            border_color=TEAL)
         end_box.move_to([0, -4.6, 0])
@@ -139,34 +139,35 @@ class ElipBacBaKhoangCachScene(StudioMathScene):
         self.mark_qa("hoi2_nhac_de")
 
         # ================= HỒI 3 - BƯỚC 1 =================
-        h1 = row(T("Bước 1: Phương trình elip và tiếp điểm A, B", TEAL))
-        a1 = row(T("•"), M_(r"a = 5,\; b = 3 \Rightarrow c = \sqrt{a^2 - b^2} = 4"))
-        a2 = row(T("• (E):"), M_(r"\dfrac{x^2}{25} + \dfrac{y^2}{9} = 1", BLUE))
-        a3 = row(T("• Với"), M_(r"x = \pm 4 \Rightarrow A\!\left(-4; \dfrac{9}{5}\right),\; B\!\left(4; -\dfrac{9}{5}\right)"))
-        a4 = row(T("• Nhánh trên:"), M_(r"y' = \dfrac{-3x}{5\sqrt{25 - x^2}} \Rightarrow k_A = \dfrac{4}{5}", ORANGE))
-        g31 = layout_left_column([h1, a1, a2, a3, a4], top_y=-1.08, buff=0.2)
+        a1 = row(T("Ta có"), M_(r"a = 5,\; b = 3"), T("nên"), M_(r"c = \sqrt{a^2 - b^2} = 4"))
+        a2 = row(T("Phương trình elip (E):"), M_(r"\dfrac{x^2}{25} + \dfrac{y^2}{9} = 1", BLUE))
+        a3 = row(T("Thay"), M_(r"x = \pm 4"), T("được"), M_(r"A\!\left(-4; \dfrac{9}{5}\right),\; B\!\left(4; -\dfrac{9}{5}\right)"))
+        a4 = row(T("Tiếp tuyến tại A:"), M_(r"y' = \dfrac{-3x}{5\sqrt{25 - x^2}} \Rightarrow k_A = \dfrac{4}{5}", ORANGE))
+        step_1 = make_step_label("Bước 1 · Tiếp điểm A, B")
+        g31 = layout_left_column([a1, a2, a3, a4], top_y=-1.08, buff=0.3)
         self.assert_layout_safe(g31, "vung3", "buoc1")
         self.speak("s3_1", FadeOut(g2), FadeOut(end_box), FadeOut(dim10), FadeOut(dim6),
-                   FadeIn(strip), FadeIn(h1), pause=0.38)
-        self.speak("s3_2", pulse(dot_F1), pulse(dot_F2), FadeIn(a1), FadeIn(a2), pause=0.38)
+                   FadeOut(step2), FadeIn(step_1), FadeIn(pin), FadeIn(a1), pause=0.38)
+        self.speak("s3_2", pulse(dot_F1), pulse(dot_F2), FadeIn(a2), pause=0.38)
         self.speak("s3_3", pulse(dot_A), pulse(dot_B), FadeIn(a3), pause=0.38)
         self.speak("s3_4", Create(tan_A), FadeIn(a4), pause=0.85)
         self.mark_qa("hoi3_buoc1")
 
         # ================= BƯỚC 2 =================
-        h2 = row(T("Bước 2: Tách nhân tử hàm hiệu (C) và AB", TEAL))
-        b1 = row(T("• Đường thẳng AB:"), M_(r"y = -\dfrac{9}{20}x \Leftrightarrow 9x + 20y = 0", PURPLE))
-        b2 = row(T("• (C) cắt AB tại"), M_(r"x \in \{-4; 0; 4\}:"))
-        b3 = row(M_(r"f(x) + \dfrac{9}{20}x = mx(x^2 - 16)", ORANGE))
-        b4 = row(T("• Đạo hàm tại"), M_(r"x = -4:"),
-                 M_(r"\dfrac{4}{5} + \dfrac{9}{20} = 32m \Rightarrow m = \dfrac{5}{128}"))
-        g32 = layout_left_column([h2, b1, b2, b3, b4], top_y=-1.08, buff=0.2)
+        b1 = row(T("Đường thẳng AB:"), M_(r"y = -\dfrac{9}{20}x \Leftrightarrow 9x + 20y = 0", PURPLE))
+        b2 = row(T("(C) cắt AB tại ba điểm có hoành độ"), M_(r"-4;\, 0;\, 4"))
+        b3 = row(T("nên"), M_(r"f(x) + \dfrac{9}{20}x = mx(x^2 - 16)", ORANGE))
+        b4 = row(T("Đạo hàm hai vế tại"), M_(r"x = -4"), T("được"))
+        b5 = row(M_(r"\dfrac{4}{5} + \dfrac{9}{20} = 32m \Rightarrow m = \dfrac{5}{128}"))
+        step_2 = make_step_label("Bước 2 · Tách nhân tử")
+        g32 = layout_left_column([b1, b2, b3, b4, b5], top_y=-1.08, buff=0.24)
         b3.shift(RIGHT * INDENT)
+        b5.shift(RIGHT * INDENT)
         self.assert_layout_safe(g32, "vung3", "buoc2")
-        self.speak("s3_5", FadeOut(g31), FadeIn(h2), pause=0.38)
+        self.speak("s3_5", FadeOut(g31), FadeOut(step_1), FadeIn(step_2), pause=0.38)
         self.speak("s3_6", pulse(AB), pulse(dot_O), FadeIn(b1), pause=0.38)
         self.speak("s3_7", pulse(dot_A), pulse(dot_O), pulse(dot_B), FadeIn(b2), FadeIn(b3), pause=0.38)
-        self.speak("s3_8", pulse(tan_A), FadeIn(b4), pause=0.85)
+        self.speak("s3_8", pulse(tan_A), FadeIn(b4), FadeIn(b5), pause=0.85)
         self.mark_qa("hoi3_buoc2")
 
         # ================= BƯỚC 3 =================
@@ -214,17 +215,17 @@ class ElipBacBaKhoangCachScene(StudioMathScene):
             m.add_updater(lambda mm, kk=k: upd_lab(mm, kk))
         mover = VGroup(dot_M, dot_H, seg_MH, ang_H, lab_M, lab_M0, lab_H0, lab_d)
 
-        h3 = row(T("Bước 3: Tìm khoảng cách lớn nhất d", TEAL))
-        c1 = row(T("•"), M_(r"d(M, AB) = \dfrac{|9x + 20f(x)|}{\sqrt{9^2 + 20^2}}", PURPLE))
+        c1 = row(T("Khoảng cách"), M_(r"d(M, AB) = \dfrac{|9x + 20f(x)|}{\sqrt{9^2 + 20^2}}", PURPLE))
         c2 = row(M_(r"= \dfrac{25}{32\sqrt{481}}\left|x^3 - 16x\right| \quad (x \in [-4; 4])"))
-        c3 = row(T("•"), M_(r"u'(x) = 3x^2 - 16 = 0 \Leftrightarrow x = \pm\dfrac{4}{\sqrt{3}}"))
-        c4 = row(T("•"), M_(r"d = \dfrac{25}{32\sqrt{481}}\cdot\dfrac{128}{3\sqrt{3}} = \dfrac{100}{3\sqrt{1443}} \approx 0{,}88\text{ m}", PURPLE))
-        g33 = layout_left_column([h3, c1, c2, c3, c4], top_y=-1.0, buff=0.1)
+        c3 = row(T("Xét"), M_(r"u = x^3 - 16x"), T("có"), M_(r"u' = 0 \Leftrightarrow x = \pm\dfrac{4}{\sqrt{3}}"))
+        c4 = row(T("Vậy"), M_(r"d = \dfrac{25}{32\sqrt{481}}\cdot\dfrac{128}{3\sqrt{3}} = \dfrac{100}{3\sqrt{1443}} \approx 0{,}88\text{ m}", PURPLE))
+        step_3 = make_step_label("Bước 3 · Khoảng cách lớn nhất")
+        g33 = layout_left_column([c1, c2, c3, c4], top_y=-1.08, buff=0.3)
         c2.shift(RIGHT * INDENT)
         self.assert_layout_safe(g33, "vung3", "buoc3")
 
         self.add(mover)
-        self.speak("s3_9", FadeOut(g32), FadeOut(tan_A), FadeIn(h3), FadeIn(c1),
+        self.speak("s3_9", FadeOut(g32), FadeOut(tan_A), FadeOut(step_2), FadeIn(step_3), FadeIn(c1),
                    Succession(vis.animate.set_value(1.0), t_m.animate.set_value(-1.2)), pause=0.38)
         self.speak("s3_10", FadeIn(c2),
                    Succession(t_m.animate.set_value(-3.6), t_m.animate.set_value(-0.7),
@@ -237,21 +238,23 @@ class ElipBacBaKhoangCachScene(StudioMathScene):
         self.mark_qa("hoi3_buoc3")
 
         # ================= HỒI 4 =================
-        d1 = row(T("1."), T("Lập (E), tìm tiếp điểm A, B và"), M_(r"k_A = \frac{4}{5}"))
-        d2 = row(T("2."), T("Tách nhân tử"), M_(r"f(x) + \frac{9}{20}x = mx(x^2 - 16) \Rightarrow m = \frac{5}{128}"))
-        d3 = row(T("3."), T("Khảo sát"), M_(r"|x^3 - 16x|"), T("trên"), M_(r"[-4; 4] \Rightarrow d \approx 0{,}88\text{ m}", PURPLE))
+        d1 = row(T("Lập (E), tìm"), M_("A, B"), T("và hệ số góc"), M_(r"k_A = \frac{4}{5}"))
+        d2 = row(T("Tách nhân tử hàm hiệu, suy ra"), M_(r"m = \frac{5}{128}"))
+        d3 = row(T("Khảo sát"), M_(r"|x^3 - 16x|"), T("được"), M_(r"d \approx 0{,}88\text{ m}", PURPLE))
+        step_4 = make_step_label("Tóm tắt")
         g4 = layout_left_column([d1, d2, d3])
         self.assert_layout_safe(g4, "vung3", "hoi4")
-        self.speak("s4_1", FadeOut(strip), FadeOut(g33), FadeIn(d1), pause=0.38)
+        self.speak("s4_1", FadeOut(pin), FadeOut(g33), FadeOut(step_3), FadeIn(step_4), FadeIn(d1), pause=0.38)
         self.speak("s4_2", FadeIn(d2), pause=0.38)
         self.speak("s4_3", FadeIn(d3), pause=0.85)
         self.mark_qa("hoi4_tom_tat")
 
         # ================= HỒI 5 =================
-        ans_row = row(T("ĐÁP SỐ:", ANS_BORDER), M_(r"d \approx 0{,}88\text{ m}", INK))
+        ans_row = row(T("Đáp số:", ANS_BORDER), M_(r"d \approx 0{,}88\text{ m}"))
+        step_5 = make_step_label("Kết quả")
         ans = make_box(ans_row, fill_color=ANS_BG, border_color=ANS_BORDER)
         ans.move_to([0, -3.0, 0])
-        cta2 = row(T("Lưu lại để ôn thi THPT nhé!", TEAL)).move_to([0, -6.8, 0])
+        cta2 = row(T("Lưu lại để ôn thi THPT nhé.", TEXT_SUB)).move_to([0, -6.8, 0])
         self.assert_layout_safe(ans, "vung3", "ans")
-        self.speak("s5_1", FadeOut(g4), pulse(seg_MH), FadeIn(ans), FadeIn(cta2), pause=0.85)
+        self.speak("s5_1", FadeOut(g4), FadeOut(step_4), FadeIn(step_5), pulse(seg_MH), FadeIn(ans), FadeIn(cta2), pause=0.85)
         self.mark_qa("hoi5_ket_thuc")
