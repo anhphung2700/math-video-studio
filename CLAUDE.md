@@ -34,7 +34,7 @@ Framework dùng chung cho mọi dạng toán phổ thông (hình học 3D, Oxyz,
    (a) chữ-LaTeX thẳng baseline, không nhấp nhô;
    (b) toàn bộ Vùng 3 thẳng một trục lề trái `LEFT_COL_X`;
    (c) hình vẽ/nhãn đỉnh không đè nhau, nét khuất đứt mảnh đẹp;
-   (d) watermark `GA TOÁN HỌC - pca` đủ dấu, chữ phẳng mờ, không bị đè;
+   (d) huy hiệu `GA TOÁN HỌC - pca` góc trên phải đủ dấu, rõ nét, đúng màu, không bị đè;
    (e) không có `Circumscribe` hay card AI;
    (f) header đúng phong cách sách in (Sentence case 1 màu, nhãn bước xám, kẻ mảnh), không dải "|", mỗi dòng ≤ 2 màu;
    (g) riêng bài 3D/Oxyz: không trùng đỉnh/chồng cạnh (tránh góc nhìn suy biến), đúng nét liền/nét đứt khuất,
@@ -65,7 +65,8 @@ Mục tiêu: như thầy giáo viết bảng/sách in, không phải slide quả
    - Dữ kiện đã thể hiện trên hình vẽ thì KHÔNG lặp lại thành chữ phía trên.
    - Nếu thật sự cần ghim 1 ràng buộc cốt lõi: `make_pin_note` - 1 cụm tự nhiên tối đa 7-8 chữ (mỗi phần "m" tính 1 chữ),
      1 màu xám đậm `#475569`, căn lề trái, cách mép ít nhất 80px (hàm tự báo lỗi nếu vượt).
-3. **Watermark tinh gọn**: nhãn `GA TOÁN HỌC - pca` góc trên phải là chữ phẳng nhỏ, mảnh, không khung pill, opacity 0.5;
+3. **Huy hiệu & watermark**: góc trên phải là huy hiệu `GA TOÁN HỌC - pca` (chữ đậm cỡ 20: "GA TOÁN HỌC" xanh `#1D4ED8`,
+   "-" xám, "pca" cam `#EA580C`; nền trắng, viền xanh nhạt `#BFDBFE` bo tròn; opacity 1, rõ và sáng);
    logo chìm giữa khung opacity 0.03 (khoảng 0.025-0.035) để không cắt nét công thức. Không tự ý tăng lại.
 4. **Màu chữ & văn phong**
    - Không pha 3-4 màu trong cùng 1 dòng; tối đa mực chính + 1 màu nhấn. Mỗi bước chỉ nhấn màu cho đúng 1 đối tượng
@@ -124,7 +125,7 @@ Mục tiêu: như thầy giáo viết bảng/sách in, không phải slide quả
 
 ## Cấm tuyệt đối
 `Circumscribe`; `SurroundingRectangle` chạy viền; tiêu đề ALL CAPS 2 màu nối "&"; dải tóm tắt ngăn bằng "|";
-watermark dạng pill/khung bo tròn; bọc card từng dòng chữ; `arrange(RIGHT)` giữa `Text` và
+bọc card từng dòng chữ; `arrange(RIGHT)` giữa `Text` và
 `MathTex` (dùng `make_inline_row`); nhét tiếng Việt dài vào `MathTex`; bỏ qua bước xem ảnh QA.
 
 ## Ghi chú kỹ thuật

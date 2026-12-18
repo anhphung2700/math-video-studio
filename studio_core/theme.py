@@ -6,6 +6,7 @@ import subprocess
 from pathlib import Path
 
 from manim import (
+    BOLD, RoundedRectangle,
     ORIGIN, ImageMobject, Line, Rectangle, TexTemplate, Text, VGroup, config,
 )
 
@@ -49,8 +50,10 @@ ZONES = {
     "vung2_3": (Z3_SOLUTION[0], Z2_STAGE[1]),   # trang toàn văn đề bài (Hồi 1), không có hình vẽ
 }
 WATERMARK_MAX_RIGHT = 3.92
-WATERMARK_MAX_TOP = 7.35
-WATERMARK_OPACITY = 0.5
+WATERMARK_MAX_TOP = 7.58
+WATERMARK_OPACITY = 1.0   # huy hiệu góc phải hiện rõ, sáng
+WATERMARK_BLUE = "#1D4ED8"
+WATERMARK_ORANGE = "#EA580C"
 
 # --------------------------------------------------------------------------- #
 # Font tiếng Việt
@@ -122,13 +125,22 @@ def build_background() -> VGroup:
 
 
 def build_watermark() -> VGroup:
-    """Nhãn `GA TOÁN HỌC - pca` góc trên phải: chữ phẳng nhỏ, mảnh, mờ ~50%, không khung."""
+    """Huy hiệu `GA TOÁN HỌC - pca` góc trên phải: chữ đậm rõ, sáng (xanh + cam), viền xanh nhạt bo tròn."""
     text = Text(
         "GA TOÁN HỌC - pca",
-        font=BRAND_FONT, font_size=16, color=TEXT_SUB,
+        font=BRAND_FONT, font_size=20,
+        t2c={"GA TOÁN HỌC": WATERMARK_BLUE, "-": "#94A3B8", "pca": WATERMARK_ORANGE},
+        t2w={"GA TOÁN HỌC": BOLD, "pca": BOLD},
     )
     text.set_opacity(WATERMARK_OPACITY)
-    group = VGroup(text)
+    badge = RoundedRectangle(
+        corner_radius=0.2,
+        width=text.width + 0.44, height=text.height + 0.20,
+        fill_color="#FFFFFF", fill_opacity=0.95,
+        stroke_color="#BFDBFE", stroke_width=1.6, stroke_opacity=1.0,
+    )
+    text.move_to(badge)
+    group = VGroup(badge, text)
     group.shift([WATERMARK_MAX_RIGHT - group.get_right()[0],
                  WATERMARK_MAX_TOP - group.get_top()[1], 0])
     group.set_z_index(1000)
