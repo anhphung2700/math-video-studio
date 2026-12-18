@@ -424,7 +424,7 @@ class TauLuonSieuTocScene(StudioMathScene):
 
         # Khối dưới: a_1 + b_1 + ... + a_4 + b_4 = 4 (8 biến >= 0) -> 4 chấm cam + 7 vách = 11 vị trí
         bot_title = fit(make_inline_row(
-            [T("Chọn"), M_(r"\sum (a_i + b_i) = 4", ORANGE), T("("), M_("8"), T("số không âm)")],
+            [T("Chọn"), M_(r"\sum (a_i + b_i) = 4", ORANGE), M_("(8"), T("số không âm)")],
             text_size=24, buff=0.10,
         )).move_to([0, 1.58, 0])
 
@@ -581,6 +581,8 @@ class TauLuonSieuTocScene(StudioMathScene):
         def new_step(text):
             nonlocal step
             old, step = step, make_step_label(text)
+            if step.get_right()[0] > self.watermark.get_left()[0] - 0.20:
+                raise ValueError(f"Nhãn bước '{text}' chạm huy hiệu góc phải")
             return AnimationGroup(FadeOut(old, shift=UP * 0.08), smooth_reveal(step))
 
         sz, pt = 26, 0.53
@@ -693,20 +695,30 @@ class TauLuonSieuTocScene(StudioMathScene):
             DashedLine(pt_fn(vx, 0), pt_fn(vx, 3.45), dash_length=0.10, color=TEXT_SUB, stroke_width=1.4)
             for vx, _ in track["valley_xs"]
         ])
-        # Tính vị trí nhãn u_i (giữa đoạn lên) và d_i (giữa đoạn xuống)
+        # Tính vị trí nhãn u_i (giữa đoạn lên) và d_i (giữa đoạn xuống), tránh đường đứt và cảm biến
+        u_offsets = {
+            1: np.array([-0.24, 0.20, 0]),
+            2: np.array([0.22, -0.24, 0]),
+            3: np.array([0.28, -0.22, 0]),
+            4: np.array([0.26, -0.22, 0]),
+        }
+        d_offsets = {
+            1: np.array([-0.26, -0.24, 0]),
+            2: np.array([-0.28, -0.22, 0]),
+            3: np.array([-0.22, -0.24, 0]),
+            4: np.array([0.24, 0.20, 0]),
+        }
         u_labels = VGroup()
         d_labels = VGroup()
         x_cur = 0
         h_cur = 0
         for bi, (u, d) in enumerate(zip(U_EX, D_EX), 1):
             p_u_mid = (pt_fn(x_cur, h_cur) + pt_fn(x_cur + u, h_cur + u)) / 2.0
-            u_off = np.array([0.22, -0.24, 0]) if bi == 2 else np.array([-0.24, 0.22, 0])
-            u_labels.add(MathTex(f"u_{bi}", font_size=26, color=BLUE).move_to(p_u_mid + u_off))
+            u_labels.add(MathTex(f"u_{bi}", font_size=26, color=BLUE).move_to(p_u_mid + u_offsets[bi]))
             x_cur += u
             h_cur += u
             p_d_mid = (pt_fn(x_cur, h_cur) + pt_fn(x_cur + d, h_cur - d)) / 2.0
-            d_off = np.array([-0.22, -0.24, 0]) if bi == 3 else np.array([0.24, 0.22, 0])
-            d_labels.add(MathTex(f"d_{bi}", font_size=26, color=ORANGE).move_to(p_d_mid + d_off))
+            d_labels.add(MathTex(f"d_{bi}", font_size=26, color=ORANGE).move_to(p_d_mid + d_offsets[bi]))
             x_cur += d
             h_cur -= d
 
@@ -716,7 +728,7 @@ class TauLuonSieuTocScene(StudioMathScene):
         ).move_to([0.0, 4.35, 0])
         self.assert_layout_safe(VGroup(dividers, u_labels, d_labels, split_note), "vung2", "buoc1_labels")
 
-        b1_1 = row(T("Nhịp đầu lên, nhịp cuối xuống: chia thành"), M_("4"), T("khối"), M_("(u_i, d_i)."))
+        b1_1 = row(T("Nhịp đầu lên, nhịp cuối xuống: có"), M_("4"), T("khối"), M_("(u_i, d_i)."))
         b1_2 = row(T("Ta có"), M_(r"u_i, d_i \ge 1"), T("và"), M_(r"\sum u_i = 8,\; \sum d_i = 8."))
         b1_3 = row(T("Không thấp hơn mặt đất"), M_(r"\Leftrightarrow \sum_{i=1}^{m}(u_i - d_i) \ge 0."))
         b1_4 = row(T("Chọn"), M_("1"), T("cảm biến trên"), M_("d_i", ORANGE), T("tách"), M_("d_i = a_i + 1 + b_i", ORANGE))
@@ -727,7 +739,7 @@ class TauLuonSieuTocScene(StudioMathScene):
         self.speak(
             "s3_1",
             FadeOut(g2, shift=UP * 0.08), FadeOut(q_box, shift=UP * 0.08), FadeOut(sens_note),
-            new_step("Bước 1 · Chia 4 khối và mã hóa cảm biến"),
+            new_step("Bước 1 · Chia 4 khối"),
             smooth_reveal(pin), Create(dividers), smooth_write(b1_1),
             max_anim=1.8,
         )
@@ -743,11 +755,13 @@ class TauLuonSieuTocScene(StudioMathScene):
         self.mark_qa("hoi3_buoc1")
 
         # ================= BƯỚC 2: TĂNG 1 NHỊP LÊN Ở ĐẦU =================
+        pin2 = make_pin_note([T("Sau khi nâng:"), M_(r"h > 0"), T("tại chân dốc")])
+        self.assert_layout_safe(pin2, "vung2", "pin_note2")
         track_lift = self.build_math_track(U_SHIFT, D_EX, SENSOR_EX, lift_one=True)
         pt_l = track_lift["pt"]
         # Đánh dấu rõ nhịp lên thêm vào ở đầu và độ cao cuối +1
         extra_seg = Line(pt_l(0, 0), pt_l(1, 1), color=TEAL, stroke_width=6.0)
-        extra_lbl = MathTex("+1", font_size=28, color=TEAL).next_to(extra_seg.get_center(), UP + LEFT, buff=0.10)
+        extra_lbl = MathTex("+1", font_size=26, color=TEAL).next_to(extra_seg.get_center(), DOWN + RIGHT, buff=0.08)
         end_brace = Arrow(pt_l(17, 0), pt_l(17, 1), buff=0.05, color=TEAL, stroke_width=2.6, tip_length=0.14).shift(RIGHT * 0.14)
         end_lbl = MathTex("h = 1", font_size=24, color=TEAL).next_to(end_brace, RIGHT, buff=0.06)
         lift_decor = VGroup(extra_seg, extra_lbl, end_brace, end_lbl)
@@ -764,8 +778,9 @@ class TauLuonSieuTocScene(StudioMathScene):
         old_b1_extras = VGroup(dividers, u_labels, d_labels, split_note)
         self.speak(
             "s3_5",
-            FadeOut(g31, shift=UP * 0.08), FadeOut(old_b1_extras),
-            new_step("Bước 2 · Tăng 1 nhịp lên ở khối đầu"),
+            FadeOut(g31, shift=UP * 0.08), FadeOut(old_b1_extras), FadeOut(pin),
+            new_step("Bước 2 · Thêm 1 nhịp đầu"),
+            smooth_reveal(pin2),
             Succession(
                 FadeOut(track["all"], run_time=0.45),
                 FadeIn(track_lift["all"], shift=UP * 0.22, run_time=0.8),
@@ -787,7 +802,7 @@ class TauLuonSieuTocScene(StudioMathScene):
         top_sb, bot_sb = self.build_stars_bars()
         self.assert_layout_safe(VGroup(top_sb, bot_sb), "vung2", "stars_bars")
 
-        b3_1 = row(T("Tạm bỏ điều kiện tổng riêng dương, gọi tập bộ là"), M_("T."))
+        b3_1 = row(T("Bỏ điều kiện mặt đất, gọi tập tất cả bộ là"), M_("T."))
         b3_2 = row(T("Chọn"), M_(r"(u'_i):"), M_(r"\binom{9-1}{4-1} = \binom{8}{3} = 56", BLUE), T("cách."))
         b3_3 = row(T("Chọn"), M_(r"(a_i, b_i):"), M_(r"\binom{4+8-1}{8-1} = \binom{11}{4} = 330", ORANGE), T("cách."))
         b3_4 = row(T("Suy ra"), M_(r"|T| = 56 \cdot 330 = 18\,480", TEAL), T("bộ."))
@@ -796,8 +811,8 @@ class TauLuonSieuTocScene(StudioMathScene):
 
         self.speak(
             "s3_8",
-            FadeOut(g32, shift=UP * 0.08), FadeOut(track_lift["all"]), FadeOut(lift_decor), FadeOut(pin),
-            new_step("Bước 3 · Đếm bằng chia kẹo Euler"),
+            FadeOut(g32, shift=UP * 0.08), FadeOut(track_lift["all"]), FadeOut(lift_decor), FadeOut(pin2),
+            new_step("Bước 3 · Chia kẹo Euler"),
             smooth_write(b3_1),
             max_anim=1.6,
         )
@@ -821,7 +836,7 @@ class TauLuonSieuTocScene(StudioMathScene):
         self.speak(
             "s3_12",
             FadeOut(g33, shift=UP * 0.08), FadeOut(top_sb), FadeOut(bot_sb),
-            new_step("Bước 4 · Phép dịch vòng (Bổ đề Raney)"),
+            new_step("Bước 4 · Phép dịch vòng"),
             smooth_reveal(raney_base), smooth_write(b4_1),
             max_anim=1.8,
         )
@@ -867,7 +882,7 @@ class TauLuonSieuTocScene(StudioMathScene):
         self.mark_qa("hoi4_ket_qua")
 
         # ================= HỒI 5: KHUNG TƯ DUY =================
-        t1 = row(M_("1."), T("Tách tuyến thành các khối lên xuống, mã hóa bằng chia kẹo Euler."))
+        t1 = row(M_("1."), T("Tách thành các khối lên xuống và mã hóa cảm biến."))
         t2 = row(M_("2."), T("Thêm"), M_("1"), T("vào khối đầu để tổng chênh lệch bằng"), M_("1."))
         t3 = row(M_("3."), T("Dùng phép dịch vòng (Raney) chia đều cho số đỉnh"), M_("k."))
         g5 = layout_left_column([t1, t2, t3], top_y=-1.24, buff=0.36)
