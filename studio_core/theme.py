@@ -6,6 +6,7 @@ import subprocess
 from pathlib import Path
 
 from manim import (
+    BOLD, RoundedRectangle,
     ORIGIN, ImageMobject, Line, Rectangle, TexTemplate, Text, VGroup, config,
 )
 
@@ -49,8 +50,10 @@ ZONES = {
     "vung2_3": (Z3_SOLUTION[0], Z2_STAGE[1]),   # trang toàn văn đề bài (Hồi 1), không có hình vẽ
 }
 WATERMARK_MAX_RIGHT = 3.92
-WATERMARK_MAX_TOP = 7.82
-WATERMARK_OPACITY = 1.0   # logo góc phải hiện rõ, sáng (thay logo chìm 0.03 giữa khung)
+WATERMARK_MAX_TOP = 7.58
+WATERMARK_OPACITY = 1.0   # huy hiệu góc phải hiện rõ, sáng
+WATERMARK_BLUE = "#1D4ED8"
+WATERMARK_ORANGE = "#EA580C"
 
 # --------------------------------------------------------------------------- #
 # Font tiếng Việt
@@ -121,33 +124,37 @@ def build_background() -> VGroup:
     return bg
 
 
-CORNER_LOGO_PATH = Path(__file__).resolve().parent.parent / "assets" / "brand" / "logo_corner.png"
-CORNER_LOGO_HEIGHT = 0.95   # ~114px @1080x1920: rõ nét nhưng không lấn tiêu đề (đáy logo > đỉnh tiêu đề)
-
-
-def build_watermark():
-    """Logo kênh Ga Toán Học ở góc trên phải: ảnh màu đầy đủ, rõ và sáng (opacity 1), không khung.
-
-    Đặt trong Vùng 1 (header), mép phải x = WATERMARK_MAX_RIGHT, mép trên y = WATERMARK_MAX_TOP;
-    đáy logo nằm trên đỉnh tiêu đề `make_title` nên không đè chữ. z_index 1000 để luôn nổi trên cùng.
-    """
-    logo = ImageMobject(str(CORNER_LOGO_PATH))
-    logo.set_height(CORNER_LOGO_HEIGHT)
-    logo.set_opacity(WATERMARK_OPACITY)
-    logo.shift([WATERMARK_MAX_RIGHT - logo.get_right()[0],
-                WATERMARK_MAX_TOP - logo.get_top()[1], 0])
-    logo.set_z_index(1000)
-    return logo
+def build_watermark() -> VGroup:
+    """Huy hiệu `GA TOÁN HỌC - pca` góc trên phải: chữ đậm rõ, sáng (xanh + cam), viền xanh nhạt bo tròn."""
+    text = Text(
+        "GA TOÁN HỌC - pca",
+        font=BRAND_FONT, font_size=20,
+        t2c={"GA TOÁN HỌC": WATERMARK_BLUE, "-": "#94A3B8", "pca": WATERMARK_ORANGE},
+        t2w={"GA TOÁN HỌC": BOLD, "pca": BOLD},
+    )
+    text.set_opacity(WATERMARK_OPACITY)
+    badge = RoundedRectangle(
+        corner_radius=0.2,
+        width=text.width + 0.44, height=text.height + 0.20,
+        fill_color="#FFFFFF", fill_opacity=0.95,
+        stroke_color="#BFDBFE", stroke_width=1.6, stroke_opacity=1.0,
+    )
+    text.move_to(badge)
+    group = VGroup(badge, text)
+    group.shift([WATERMARK_MAX_RIGHT - group.get_right()[0],
+                 WATERMARK_MAX_TOP - group.get_top()[1], 0])
+    group.set_z_index(1000)
+    return group
 
 
 CENTER_WM_PATH = Path(__file__).resolve().parent.parent / "assets" / "brand" / "logo_watermark.png"
 CENTER_WM_WIDTH = 5.4
-CENTER_WM_OPACITY = 0.03
-CENTER_WM_Z = -50
+CENTER_WM_OPACITY = 0.03   # rất nhẹ để không làm giảm tương phản công thức đè lên
+CENTER_WM_Z = -50   # ngay trên nền/lưới (-100), dưới mọi mobject bài giảng (z >= 0)
 
 
 def build_center_watermark():
-    """(Cũ, không còn dùng mặc định) Logo chìm mờ giữa khung. Giữ lại để lesson cũ gọi không lỗi."""
+    """Logo chìm mờ ở chính giữa khung hình (nằm trên nền + lưới, dưới mọi nội dung)."""
     logo = ImageMobject(str(CENTER_WM_PATH))
     logo.set_width(CENTER_WM_WIDTH)
     logo.move_to(ORIGIN)
