@@ -33,7 +33,57 @@ def load_lesson(path: Path):
     m = re.search(r"^class\s+(\w+)\(\s*StudioMathScene\s*\)", path.read_text(encoding="utf-8"), re.M)
     if not m:
         sys.exit(f"{path} không có lớp kế thừa StudioMathScene")
+    lint_hoi1(mod, path)
     return mod.SEGMENTS, m.group(1)
+
+
+SUMMARY_WORDS = ("tóm tắt", "tóm lại", "nói gọn", "hiểu đơn giản", "nói cách khác", "tức là", "nghĩa là")
+
+
+def _norm(text: str) -> str:
+    return " ".join(re.sub(r"[^\w\s]", " ", text.lower()).split())
+
+
+def lint_hoi1(mod, path: Path) -> None:
+    """Hồi 1 phải ĐỌC NGUYÊN VĂN TOÀN BỘ ĐỀ rồi mới sang Hồi 2 tóm tắt.
+
+    - Đoạn thoại đầu tiên là Hook, id bắt đầu bằng "s1_".
+    - Không đoạn "s1_*" nào được tóm tắt / diễn giải (cấm các cụm trong SUMMARY_WORDS).
+    - Mọi đoạn "s1_*" phải đứng trước mọi đoạn "s2_*" trở đi.
+    - Nếu lesson khai báo DE_BAI (toàn văn đề ở dạng đọc thành lời), từng câu của DE_BAI phải
+      xuất hiện nguyên văn, đúng thứ tự, trong lời thoại Hồi 1 (sau câu Hook).
+    """
+    segs = mod.SEGMENTS
+    errs = []
+    if not segs or not segs[0][0].startswith("s1_"):
+        errs.append('đoạn thoại đầu tiên phải là Hook của Hồi 1 (id "s1_...")')
+    ids = [sid for sid, _ in segs]
+    s1_idx = [i for i, sid in enumerate(ids) if sid.startswith("s1_")]
+    later = [i for i, sid in enumerate(ids) if not sid.startswith("s1_")]
+    if s1_idx and later and max(s1_idx) > min(later):
+        errs.append("có đoạn s1_* nằm sau phần tóm tắt/giải; phải đọc xong toàn bộ đề rồi mới tóm tắt")
+    for sid, text in segs:
+        if sid.startswith("s1_"):
+            hit = [w for w in SUMMARY_WORDS if w in text.lower()]
+            if hit:
+                errs.append(f'{sid}: Hồi 1 chỉ đọc nguyên văn đề, không tóm tắt/diễn giải ("{hit[0]}")')
+    de_bai = getattr(mod, "DE_BAI", None)
+    if de_bai is None:
+        print(f"[lint] CẢNH BÁO {path.name}: chưa khai báo DE_BAI nên không kiểm được việc đọc đủ nguyên văn đề")
+    else:
+        spoken = _norm(" ".join(t for sid, t in segs[1:] if sid.startswith("s1_")))
+        pos = 0
+        for sent in re.split(r"(?<=[.?!;:])\s+", de_bai.strip()):
+            ns = _norm(sent)
+            if not ns:
+                continue
+            k = spoken.find(ns, pos)
+            if k < 0:
+                errs.append(f'Hồi 1 chưa đọc nguyên văn (hoặc sai thứ tự) câu đề: "{sent.strip()[:90]}"')
+            else:
+                pos = k + len(ns)
+    if errs:
+        sys.exit(f"[lint] {path.name} vi phạm quy tắc Hồi 1:\n  - " + "\n  - ".join(errs))
 
 
 def run_manim(lesson: Path, scene: str, media_dir: Path, res: str, fps: int, out_name: str,
