@@ -86,9 +86,26 @@ Mục tiêu: như thầy giáo viết bảng/sách in, không phải slide quả
      CẤM lược bớt, gộp ý, diễn giải, "tóm tắt", "tóm lại", "tức là", "nghĩa là" trong Hồi 1.
    - Mỗi đoạn `make_paragraph` ứng với 1 (hoặc vài) đoạn thoại `s1_*` đọc trọn đoạn đó; được thêm cụm nối rất ngắn giữa
      các đoạn ("Yêu cầu thứ nhất.") nhưng không được thay câu đề bằng lời kể lại.
-   - Khai báo `DE_BAI = "..."`: toàn văn đề ở dạng đọc thành lời (đúng như sẽ đọc trong `s1_*`). `build.py` tự kiểm:
-     Hook là đoạn đầu, mọi `s1_*` đứng trước Hồi 2, không có từ tóm tắt trong Hồi 1, và từng câu của `DE_BAI` xuất hiện
-     nguyên văn đúng thứ tự trong thoại Hồi 1 — sai là dừng build.
+   - Khai báo `DE_BAI = "..."` là BẮT BUỘC: toàn văn đề ở dạng đọc thành lời (đúng như sẽ đọc trong `s1_*`).
+     `build.py` tự kiểm: có `DE_BAI`, Hook là đoạn đầu, Hook 10–16 chữ và không có cụm sáo rỗng, mọi `s1_*` đứng trước
+     Hồi 2, không có từ tóm tắt trong Hồi 1, và từng câu của `DE_BAI` xuất hiện nguyên văn đúng thứ tự trong thoại
+     Hồi 1 — sai là dừng build. `build.py` không so được chữ trên màn hình với `DE_BAI`: tự đối chiếu từng đoạn
+     `make_paragraph` với đoạn thoại tương ứng trước khi build (ví dụ đúng: màn hình "kích thước $5 \times 5$ gồm 25 ô
+     vuông nhỏ" -> đọc "kích thước năm nhân năm gồm hai mươi lăm ô vuông nhỏ"; SAI: đọc "bảng năm nhân năm, 25 ô").
+   - **Câu Hook viết như người thật nói**: cụ thể, ngắn, thách người xem đoán hoặc chỉ ra bẫy, vd "Đoán nhanh nhé. Ô này
+     cùng màu ô góc với xác suất bao nhiêu?", "Đa số tìm cực trị nhầm chỗ ở bài này.", "Đề dài cả trang, nhưng mấu chốt
+     chỉ nằm ở một ô.". CẤM khen bài và cụm sáo rỗng: "rất thú vị", "rất hay", "hôm nay", "cùng nhau", "hãy cùng",
+     "đừng bỏ lỡ", "bí kíp", "siêu dễ" (`build.py` chặn). Sau Hook được 1 câu nối ngắn trung tính trước khi đọc đề
+     ("Đề hơi dài, mình cùng đọc kỹ nhé."), không tóm tắt hay gợi ý lời giải trong câu nối.
+   - **Cảnh mở đầu bằng hình (khuyến khích, không bắt buộc)** — dùng khi bài có hình/đối tượng đẹp để khoe. Trong lúc
+     đọc Hook (2–3 giây, trước khi hiện tiêu đề), ngay khung đầu tiên đã có hình (làm ảnh bìa TikTok), rồi:
+     *hình đang chuyển động* -> *đột ngột dừng ở đúng đại lượng cần tìm, đánh dấu "?"* -> *1 dòng câu hỏi chữ to
+     (`make_inline_row`, cỡ ~42, đậm) ở Vùng 3 + 1 dòng phụ `TEXT_SUB`*. Sau đó thu nhỏ hình lên header bên phải tiêu đề
+     (≈0.8 đơn vị, không đè tiêu đề/huy hiệu, có kiểm bằng code) để giữ "câu hỏi treo" suốt lúc đọc đề; `FadeOut` ở Hồi 2.
+     Hình trong cảnh mở đầu phải ĐÚNG với đề/lời giải (có `assert`), không vẽ cho vui. Gợi ý theo dạng: bảng/ô màu đổi
+     loạn rồi khựng lại; khối 3D xoay 20–30° rồi 1 cạnh/mặt cắt sáng lên; điểm chạy trên đồ thị dừng ở cực trị;
+     vùng tích phân tô lan rồi số dừng ở "?"; đồ vật xáo trộn rồi rút 1 cái (xác suất). Mẫu: `cold_open()` trong
+     `lessons/led_5x5_chuyen_mau.py`. Bài không có hình hợp thì mở bằng Hook + `smooth_write(tiêu đề)` như cũ.
 2. **Hồi 2 – Tóm tắt & dựng hình** (chỉ bắt đầu SAU khi đã đọc xong câu hỏi cuối của đề): ẩn mượt đề
    (`FadeOut(..., shift=UP*0.3)`), đổi nhãn bước "Tóm tắt đề", thoại `s2_1` mở bằng "Tóm tắt lại, ...";
    dựng hình vẽ/bảng ở Vùng 2 gắn đủ thông số + vài câu tóm tắt ngắn ở Vùng 3 + hộp câu hỏi (`make_box`).
