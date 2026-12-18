@@ -49,8 +49,8 @@ ZONES = {
     "vung2_3": (Z3_SOLUTION[0], Z2_STAGE[1]),   # trang toàn văn đề bài (Hồi 1), không có hình vẽ
 }
 WATERMARK_MAX_RIGHT = 3.92
-WATERMARK_MAX_TOP = 7.35
-WATERMARK_OPACITY = 0.5
+WATERMARK_MAX_TOP = 7.82
+WATERMARK_OPACITY = 1.0   # logo góc phải hiện rõ, sáng (thay logo chìm 0.03 giữa khung)
 
 # --------------------------------------------------------------------------- #
 # Font tiếng Việt
@@ -121,28 +121,33 @@ def build_background() -> VGroup:
     return bg
 
 
-def build_watermark() -> VGroup:
-    """Nhãn `GA TOÁN HỌC - pca` góc trên phải: chữ phẳng nhỏ, mảnh, mờ ~50%, không khung."""
-    text = Text(
-        "GA TOÁN HỌC - pca",
-        font=BRAND_FONT, font_size=16, color=TEXT_SUB,
-    )
-    text.set_opacity(WATERMARK_OPACITY)
-    group = VGroup(text)
-    group.shift([WATERMARK_MAX_RIGHT - group.get_right()[0],
-                 WATERMARK_MAX_TOP - group.get_top()[1], 0])
-    group.set_z_index(1000)
-    return group
+CORNER_LOGO_PATH = Path(__file__).resolve().parent.parent / "assets" / "brand" / "logo_corner.png"
+CORNER_LOGO_HEIGHT = 0.95   # ~114px @1080x1920: rõ nét nhưng không lấn tiêu đề (đáy logo > đỉnh tiêu đề)
+
+
+def build_watermark():
+    """Logo kênh Ga Toán Học ở góc trên phải: ảnh màu đầy đủ, rõ và sáng (opacity 1), không khung.
+
+    Đặt trong Vùng 1 (header), mép phải x = WATERMARK_MAX_RIGHT, mép trên y = WATERMARK_MAX_TOP;
+    đáy logo nằm trên đỉnh tiêu đề `make_title` nên không đè chữ. z_index 1000 để luôn nổi trên cùng.
+    """
+    logo = ImageMobject(str(CORNER_LOGO_PATH))
+    logo.set_height(CORNER_LOGO_HEIGHT)
+    logo.set_opacity(WATERMARK_OPACITY)
+    logo.shift([WATERMARK_MAX_RIGHT - logo.get_right()[0],
+                WATERMARK_MAX_TOP - logo.get_top()[1], 0])
+    logo.set_z_index(1000)
+    return logo
 
 
 CENTER_WM_PATH = Path(__file__).resolve().parent.parent / "assets" / "brand" / "logo_watermark.png"
 CENTER_WM_WIDTH = 5.4
-CENTER_WM_OPACITY = 0.03   # rất nhẹ để không làm giảm tương phản công thức đè lên
-CENTER_WM_Z = -50   # ngay trên nền/lưới (-100), dưới mọi mobject bài giảng (z >= 0)
+CENTER_WM_OPACITY = 0.03
+CENTER_WM_Z = -50
 
 
 def build_center_watermark():
-    """Logo chìm mờ ở chính giữa khung hình (nằm trên nền + lưới, dưới mọi nội dung)."""
+    """(Cũ, không còn dùng mặc định) Logo chìm mờ giữa khung. Giữ lại để lesson cũ gọi không lỗi."""
     logo = ImageMobject(str(CENTER_WM_PATH))
     logo.set_width(CENTER_WM_WIDTH)
     logo.move_to(ORIGIN)

@@ -9,7 +9,7 @@ from pathlib import Path
 from manim import Scene
 
 from .theme import (
-    BG, SAFE_X, ZONES, build_background, build_watermark, build_center_watermark,
+    BG, SAFE_X, ZONES, build_background, build_watermark,
 )
 
 PAUSE_NORMAL = 0.32
@@ -23,8 +23,7 @@ class StudioMathScene(Scene):
         self.camera.background_color = BG
         self.background = build_background()
         self.watermark = build_watermark()
-        self.center_watermark = build_center_watermark()
-        self.add(self.background, self.center_watermark, self.watermark)  # z: nền -100, logo giữa -50, chữ góc 1000
+        self.add(self.background, self.watermark)  # z: nền -100, logo góc phải 1000
         audio_dir = os.environ.get("LESSON_AUDIO_DIR")
         self.audio_dir = Path(audio_dir) if audio_dir else None
         self.segments = {}
@@ -70,7 +69,7 @@ class StudioMathScene(Scene):
         w = self.watermark
         if (l < w.get_right()[0] and r > w.get_left()[0]
                 and b < w.get_top()[1] and t > w.get_bottom()[1]):
-            errs.append("đè lên Watermark góc trên phải")
+            errs.append("đè lên logo góc trên phải")
         if errs:
             raise ValueError(f"[{name}] vi phạm bố cục {zone}: " + "; ".join(errs) +
                              f" | bbox x[{l:.3f},{r:.3f}] y[{b:.3f},{t:.3f}]")
