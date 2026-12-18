@@ -1,0 +1,121 @@
+name: Build lesson
+
+# Dùng khi máy local (Antigravity...) không cài được manim/ffmpeg/LaTeX hoặc bị chặn mạng.
+# Cách dùng: push file lessons/<ten_bai>.py lên GitHub.
+#   - commit thường            -> chạy --qa, đẩy ảnh QA vào assets/<ten_bai>/
+#   - commit có chứa "[final]" -> chạy --final, đẩy output/<ten_bai>_final.mp4
+# Hoặc: tab Actions -> Build lesson -> Run workflow (chọn bài + chế độ).
+
+on:
+  push:
+    paths:
+      - "lessons/*.py"
+      - "studio_core/**"
+      - "build.py"
+  workflow_dispatch:
+    inputs:
+      lesson:
+        description: "Tên bài (không đuôi .py), vd tau_luon_sieu_toc"
+        required: true
+      mode:
+        description: "qa hoặc final"
+        required: true
+        default: qa
+        type: choice
+        options: [qa, final]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: "!contains(github.event.head_commit.message, '[skip build]') && github.actor != 'github-actions[bot]'"
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Chọn bài và chế độ
+        id: pick
+        env:
+          EVENT: ${{ github.event_name }}
+          IN_LESSON: ${{ inputs.lesson }}
+          IN_MODE: ${{ inputs.mode }}
+          MSG: ${{ github.event.head_commit.message }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          if [ "$EVENT" = "workflow_dispatch" ]; then
+            lessons="lessons/${IN_LESSON}.py"; mode="$IN_MODE"
+          else
+            mode=qa; case "$MSG" in *"[final]"*) mode=final;; esac
+            if [ -z "$BEFORE" ] || [ "$BEFORE" = "0000000000000000000000000000000000000000" ]; then
+              range="HEAD~1"; else range="$BEFORE"; fi
+            lessons=$(git diff --name-only "$range" HEAD -- 'lessons/*.py' | tr '\n' ' ')
+          fi
+          echo "lessons=$lessons" >> "$GITHUB_OUTPUT"
+          echo "mode=$mode" >> "$GITHUB_OUTPUT"
+          echo "Bài: $lessons | chế độ: $mode"
+
+      - name: Cài công cụ hệ thống
+        if: steps.pick.outputs.lessons != ''
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ffmpeg fonts-lmodern fonts-dejavu \
+            texlive-latex-base texlive-latex-extra texlive-latex-recommended texlive-fonts-recommended \
+            texlive-fonts-extra texlive-science texlive-pictures texlive-plain-generic dvisvgm \
+            libcairo2-dev libpango1.0-dev pkg-config python3-dev
+          fc-cache -f
+
+      - uses: actions/setup-python@v5
+        if: steps.pick.outputs.lessons != ''
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Cài thư viện Python
+        if: steps.pick.outputs.lessons != ''
+        run: pip install -r requirements.txt
+
+      - name: Build
+        if: steps.pick.outputs.lessons != ''
+        run: |
+          for f in ${{ steps.pick.outputs.lessons }}; do
+            [ -f "$f" ] || { echo "Không thấy $f"; exit 1; }
+            python build.py "$f" --${{ steps.pick.outputs.mode }}
+          done
+
+      - name: Lưu kết quả làm artifact
+        if: steps.pick.outputs.lessons != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: ket-qua-${{ steps.pick.outputs.mode }}
+          path: |
+            assets/**/qa_*.png
+            output/*_final.mp4
+          if-no-files-found: warn
+
+      - name: Commit kết quả lên GitHub
+        if: steps.pick.outputs.lessons != ''
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f assets/*/qa_*.png output/*_final.mp4 2>/dev/null || true
+          if git diff --cached --quiet; then echo "Không có gì mới"; exit 0; fi
+          git commit -m "CI: kết quả ${{ steps.pick.outputs.mode }} cho ${{ steps.pick.outputs.lessons }} [skip build]"
+          git pull --rebase origin "${GITHUB_REF_NAME}" || true
+          git push origin "HEAD:${GITHUB_REF_NAME}"
+
+      - name: Link tải
+        if: steps.pick.outputs.mode == 'final' && steps.pick.outputs.lessons != ''
+        run: |
+          for f in ${{ steps.pick.outputs.lessons }}; do
+            n=$(basename "$f" .py)
+            echo "Tải 1 chạm: https://github.com/${{ github.repository }}/raw/${GITHUB_REF_NAME}/output/${n}_final.mp4"
+          done
+          echo "Thư mục: https://github.com/${{ github.repository }}/tree/${GITHUB_REF_NAME}/output"
