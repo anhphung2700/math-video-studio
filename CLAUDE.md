@@ -7,7 +7,8 @@ Framework dùng chung cho mọi dạng toán phổ thông (hình học 3D, Oxyz,
 - Được phép xem chữ ký hàm `studio_core/` nếu gặp lỗi tham số, chỉ không sửa code trong `studio_core/`
   (trừ khi có lỗi framework thực sự). Bảng chữ ký chính xác nằm ở mục "Chữ ký hàm" bên dưới.
 - Mỗi bài mới CHỈ tạo 1 file `lessons/<ten_bai>.py`: `from manim import *` + `from studio_core import *`,
-  khai báo `SEGMENTS = [("id", "lời thoại"), ...]` và 1 lớp kế thừa `StudioMathScene`.
+  khai báo `DE_BAI = "toàn văn đề dạng lời đọc"`, `SEGMENTS = [("id", "lời thoại"), ...]` (id `s1_*` = Hồi 1,
+  `s2_*` = Hồi 2, ...) và 1 lớp kế thừa `StudioMathScene`.
 - Chỉ build bằng `build.py`, không gọi `manim` trực tiếp (build.py sinh TTS + đặt biến môi trường).
 
 ## API nhanh (studio_core)
@@ -74,13 +75,22 @@ Mục tiêu: như thầy giáo viết bảng/sách in, không phải slide quả
    - CTA và chữ phụ dùng `TEXT_SUB`, kết câu bằng dấu chấm, không dồn dấu "!".
 
 ## Cấu trúc 6 hồi bắt buộc cho mọi bài
-1. **Hồi 1 – Hook 3s & toàn văn đề**: câu thoại đầu tiên là 1 câu Hook hot trend 10–16 chữ hợp dạng bài
+1. **Hồi 1 – Hook 3s & ĐỌC TRỌN VẸN đề**: câu thoại đầu tiên (`s1_0`) là 1 câu Hook hot trend 10–16 chữ hợp dạng bài
    (cảnh báo bẫy / trực giác 3D–Oxyz / đề dài hóa gọn / tối ưu thực tế / mẹo lật ngược).
    CẤM mở bài kiểu "Xin chào các bạn...", "Hôm nay chúng ta cùng giải...". Đồng thời viết mượt tiêu đề
    (`smooth_write`) rồi trích toàn văn đề bằng `make_paragraph` (chia 1-2 trang trong vùng `"vung2_3"`),
    đọc tới đâu làm sáng đoạn đó, các đoạn khác mờ 0.28. Không dùng ảnh chụp đề.
-2. **Hồi 2 – Tóm tắt & dựng hình**: ẩn mượt đề (`FadeOut(..., shift=UP*0.3)`), dựng hình vẽ/bảng ở Vùng 2 gắn đủ
-   thông số + vài câu tóm tắt ngắn ở Vùng 3 + hộp câu hỏi (`make_box`).
+   - **Đọc nguyên văn TOÀN BỘ đề, từng chữ, đến hết câu hỏi cuối cùng, rồi mới tóm tắt.** Lời thoại `s1_*` (sau Hook)
+     đọc đúng chữ trên màn hình (chỉ đổi ký hiệu sang lời đọc: `5 \times 5` -> "năm nhân năm", `(4;4)` -> "ô bốn bốn");
+     CẤM lược bớt, gộp ý, diễn giải, "tóm tắt", "tóm lại", "tức là", "nghĩa là" trong Hồi 1.
+   - Mỗi đoạn `make_paragraph` ứng với 1 (hoặc vài) đoạn thoại `s1_*` đọc trọn đoạn đó; được thêm cụm nối rất ngắn giữa
+     các đoạn ("Yêu cầu thứ nhất.") nhưng không được thay câu đề bằng lời kể lại.
+   - Khai báo `DE_BAI = "..."`: toàn văn đề ở dạng đọc thành lời (đúng như sẽ đọc trong `s1_*`). `build.py` tự kiểm:
+     Hook là đoạn đầu, mọi `s1_*` đứng trước Hồi 2, không có từ tóm tắt trong Hồi 1, và từng câu của `DE_BAI` xuất hiện
+     nguyên văn đúng thứ tự trong thoại Hồi 1 — sai là dừng build.
+2. **Hồi 2 – Tóm tắt & dựng hình** (chỉ bắt đầu SAU khi đã đọc xong câu hỏi cuối của đề): ẩn mượt đề
+   (`FadeOut(..., shift=UP*0.3)`), đổi nhãn bước "Tóm tắt đề", thoại `s2_1` mở bằng "Tóm tắt lại, ...";
+   dựng hình vẽ/bảng ở Vùng 2 gắn đủ thông số + vài câu tóm tắt ngắn ở Vùng 3 + hộp câu hỏi (`make_box`).
 3. **Hồi 3–4 – Định hướng & giải chi tiết 5 nấc, không nhảy cóc**: mỗi bước tính đi đủ
    *lý do ngắn -> công thức tổng quát -> đối chiếu thông số trên hình -> thay số cụ thể -> rút gọn từng bước -> chốt kết quả*.
    Bài hình không gian 3D / chóp cụt / khối tròn xoay luôn bổ sung góc nhìn mặt cắt 2D phóng to.
