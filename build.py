@@ -37,6 +37,9 @@ def load_lesson(path: Path):
     return mod.SEGMENTS, m.group(1)
 
 
+# Cụm mở bài kiểu "template AI" bị cấm trong câu Hook s1_0
+HOOK_BANNED = ("xin chào", "hôm nay", "chào các bạn", "cùng nhau", "hãy cùng", "rất thú vị", "rất hay",
+               "đừng bỏ lỡ", "bí kíp", "siêu dễ", "siêu hay")
 SUMMARY_WORDS = ("tóm tắt", "tóm lại", "nói gọn", "hiểu đơn giản", "nói cách khác", "tức là", "nghĩa là")
 
 
@@ -67,9 +70,17 @@ def lint_hoi1(mod, path: Path) -> None:
             hit = [w for w in SUMMARY_WORDS if w in text.lower()]
             if hit:
                 errs.append(f'{sid}: Hồi 1 chỉ đọc nguyên văn đề, không tóm tắt/diễn giải ("{hit[0]}")')
+    if segs:
+        hook = segs[0][1]
+        hit = [w for w in HOOK_BANNED if w in hook.lower()]
+        if hit:
+            errs.append(f'{segs[0][0]}: câu Hook không dùng cụm mở bài sáo rỗng ("{hit[0]}")')
+        n_words = len(_norm(hook).split())
+        if not 8 <= n_words <= 18:
+            errs.append(f"{segs[0][0]}: câu Hook nên 10–16 chữ (hiện {n_words} chữ)")
     de_bai = getattr(mod, "DE_BAI", None)
     if de_bai is None:
-        print(f"[lint] CẢNH BÁO {path.name}: chưa khai báo DE_BAI nên không kiểm được việc đọc đủ nguyên văn đề")
+        errs.append("chưa khai báo DE_BAI (toàn văn đề dạng lời đọc) nên không kiểm được việc đọc đủ nguyên văn đề")
     else:
         spoken = _norm(" ".join(t for sid, t in segs[1:] if sid.startswith("s1_")))
         pos = 0
