@@ -355,7 +355,8 @@ class TauLuonSieuTocScene(StudioMathScene):
         dot_a = Dot(pt(0, 0), radius=0.075, color=INK)
         dot_b = Dot(pt(n_steps, heights[-1]), radius=0.075, color=INK)
         lab_a = MathTex("A", font_size=28, color=INK).next_to(pt(0, 0), DOWN, buff=0.16)
-        lab_b = MathTex("B", font_size=28, color=INK).next_to(pt(n_steps, heights[-1]), DOWN, buff=0.16)
+        b_dir = UP if lift_one else DOWN
+        lab_b = MathTex("B", font_size=28, color=INK).next_to(pt(n_steps, heights[-1]), b_dir, buff=0.16)
 
         return {
             "pt": pt,
@@ -380,71 +381,75 @@ class TauLuonSieuTocScene(StudioMathScene):
     # Sơ đồ chia kẹo Euler cho Bước 3
     # ------------------------------------------------------------------ #
     def build_stars_bars(self):
+        def fit(mob):
+            if mob.width > MAX_ROW_W - 0.16:
+                mob.scale_to_fit_width(MAX_ROW_W - 0.16)
+            return mob
+
         # Khối trên: u'_1 + u'_2 + u'_3 + u'_4 = 9 (u'_i >= 1) -> 9 chấm xanh, 3 vách ngăn
-        top_title = make_inline_row(
+        top_title = fit(make_inline_row(
             [T("Chọn"), M_(r"u'_1 + u'_2 + u'_3 + u'_4 = 9", BLUE), T("(nguyên dương)")],
             text_size=24, buff=0.10,
-        )
-        top_title.move_to([0, 4.42, 0])
+        )).move_to([0, 4.46, 0])
 
         n_dots = 9
-        sp = 0.62
+        sp = 0.60
         x_start = -(n_dots - 1) * sp / 2.0
-        y_top = 3.55
+        y_top = 3.64
         dots_top = VGroup(*[
-            Circle(0.16, fill_color=BLUE_FILL, fill_opacity=0.95, stroke_color=BLUE, stroke_width=2.0)
+            Circle(0.15, fill_color=BLUE_FILL, fill_opacity=0.95, stroke_color=BLUE, stroke_width=2.0)
             .move_to([x_start + i * sp, y_top, 0])
             for i in range(n_dots)
         ])
         # 3 vách ngăn tạo bộ (4, 1, 2, 2): sau chấm 4, 5, 7 (0-indexed: 3.5, 4.5, 6.5)
         bar_pos = [3.5, 4.5, 6.5]
         bars_top = VGroup(*[
-            Line([x_start + bp * sp, y_top - 0.34, 0], [x_start + bp * sp, y_top + 0.34, 0],
+            Line([x_start + bp * sp, y_top - 0.32, 0], [x_start + bp * sp, y_top + 0.32, 0],
                  color=INK, stroke_width=3.2)
             for bp in bar_pos
         ])
         # Nhãn giá trị 4, 1, 2, 2 dưới các nhóm
         spans_top = [(0, 3, "u'_1=4"), (4, 4, "1"), (5, 6, "2"), (7, 8, "2")]
         labs_top = VGroup(*[
-            MathTex(lbl, font_size=26, color=BLUE).move_to([x_start + (a + b) / 2.0 * sp, y_top - 0.54, 0])
+            MathTex(lbl, font_size=25, color=BLUE).move_to([x_start + (a + b) / 2.0 * sp, y_top - 0.50, 0])
             for a, b, lbl in spans_top
         ])
-        note_top = make_inline_row(
+        note_top = fit(make_inline_row(
             [M_("8"), T("khe giữa"), M_("9"), T("chấm, đặt"), M_("3"), T("vách"),
              M_(r"\Rightarrow \binom{8}{3} = 56", BLUE)],
-            text_size=23, buff=0.10,
-        ).move_to([0, 2.52, 0])
+            text_size=22, buff=0.09,
+        )).move_to([0, 2.58, 0])
 
-        sep = Line([-3.4, 2.06, 0], [3.4, 2.06, 0], color=HAIRLINE, stroke_width=1.2)
+        sep = Line([-3.4, 2.02, 0], [3.4, 2.02, 0], color=HAIRLINE, stroke_width=1.2)
 
         # Khối dưới: a_1 + b_1 + ... + a_4 + b_4 = 4 (8 biến >= 0) -> 4 chấm cam + 7 vách = 11 vị trí
-        bot_title = make_inline_row(
+        bot_title = fit(make_inline_row(
             [T("Chọn"), M_(r"\sum (a_i + b_i) = 4", ORANGE), T("("), M_("8"), T("số không âm)")],
             text_size=24, buff=0.10,
-        ).move_to([0, 1.62, 0])
+        )).move_to([0, 1.58, 0])
 
         # 11 ký hiệu cho bộ (a1=1, b1=0, a2=1, b2=0, a3=0, b3=0, a4=1, b4=1):
         # o | | o | | | | o | o  -> 4 'o', 7 '|'
         pattern = ["o", "|", "|", "o", "|", "|", "|", "|", "o", "|", "o"]
         assert pattern.count("o") == 4 and pattern.count("|") == 7
-        sp2 = 0.56
+        sp2 = 0.54
         x_start2 = -(len(pattern) - 1) * sp2 / 2.0
-        y_bot = 0.85
+        y_bot = 0.86
         items_bot = VGroup()
         for idx, ch in enumerate(pattern):
             cx = x_start2 + idx * sp2
             if ch == "o":
-                items_bot.add(Circle(0.15, fill_color=ORANGE_FILL, fill_opacity=0.95,
+                items_bot.add(Circle(0.14, fill_color=ORANGE_FILL, fill_opacity=0.95,
                                      stroke_color=ORANGE, stroke_width=2.0).move_to([cx, y_bot, 0]))
             else:
-                items_bot.add(Line([cx, y_bot - 0.30, 0], [cx, y_bot + 0.30, 0],
+                items_bot.add(Line([cx, y_bot - 0.28, 0], [cx, y_bot + 0.28, 0],
                                    color=INK, stroke_width=2.8))
 
-        note_bot = make_inline_row(
+        note_bot = fit(make_inline_row(
             [M_("11"), T("vị trí, chọn"), M_("4"), T("chấm"),
              M_(r"\Rightarrow \binom{11}{4} = 330", ORANGE)],
-            text_size=23, buff=0.10,
-        ).move_to([0, 0.05, 0])
+            text_size=22, buff=0.09,
+        )).move_to([0, 0.04, 0])
 
         top_grp = VGroup(top_title, dots_top, bars_top, labs_top, note_top)
         bot_grp = VGroup(sep, bot_title, items_bot, note_bot)
@@ -455,19 +460,19 @@ class TauLuonSieuTocScene(StudioMathScene):
     # ------------------------------------------------------------------ #
     def build_raney_graph(self):
         # Ví dụ y = (-1, +1, -1, +2), S = [0, -1, 0, -1, 1, 0, 1, 0]
-        x0 = -2.75
-        dx = 0.78
-        y_zero = 1.95
-        dy = 0.88
+        x0 = -2.65
+        dx = 0.74
+        y_zero = 1.98
+        dy = 0.86
 
         def gp(j, val):
             return np.array([x0 + j * dx, y_zero + val * dy, 0.0])
 
         # Trục ngang S = 0 và lưới mức S = -1, +1
-        axis_zero = Line(gp(-0.35, 0), gp(7.35, 0), color=HAIRLINE, stroke_width=1.4)
-        min_line = DashedLine(gp(-0.35, -1), gp(7.35, -1), dash_length=0.12, color=ORANGE, stroke_width=2.0)
+        axis_zero = Line(gp(-0.32, 0), gp(7.32, 0), color=HAIRLINE, stroke_width=1.4)
+        min_line = DashedLine(gp(-0.32, -1), gp(7.32, -1), dash_length=0.12, color=ORANGE, stroke_width=2.0)
         y_ticks = VGroup(*[
-            MathTex(str(v), font_size=24, color=TEXT_SUB).next_to(gp(-0.35, v), LEFT, buff=0.10)
+            MathTex(str(v), font_size=24, color=TEXT_SUB).next_to(gp(-0.32, v), LEFT, buff=0.08)
             for v in (-1, 0, 1)
         ])
 
@@ -486,7 +491,7 @@ class TauLuonSieuTocScene(StudioMathScene):
         dots = VGroup(*[Dot(pts[j], radius=0.065, color=BLUE if j <= 4 else TEXT_SUB) for j in range(8)])
         j_labs = VGroup(*[
             MathTex(f"S_{j}", font_size=24, color=INK if j <= 3 else TEXT_SUB)
-            .move_to([pts[j][0], y_zero - 1.38, 0])
+            .move_to([pts[j][0], y_zero - 1.36, 0])
             for j in range(8)
         ])
 
@@ -495,7 +500,7 @@ class TauLuonSieuTocScene(StudioMathScene):
         min3_ring = Circle(0.15, stroke_color=ORANGE, stroke_width=2.8, fill_color=ORANGE_FILL, fill_opacity=0.8).move_to(pts[3])
         min3_dot = Dot(pts[3], radius=0.075, color=ORANGE)
         min3_lbl = make_inline_row([M_("r = 3", ORANGE), T("(cực tiểu cuối)", ORANGE)], text_size=22, buff=0.08)
-        min3_lbl.move_to([pts[3][0] + 0.55, y_zero - 1.86, 0])
+        min3_lbl.move_to([pts[3][0] + 0.55, y_zero - 1.84, 0])
 
         # Khung cửa sổ dịch vòng hợp lệ từ j=3 đến j=7 (nằm hoàn toàn trên đường S = -1)
         valid_path = VGroup(*[
@@ -504,17 +509,20 @@ class TauLuonSieuTocScene(StudioMathScene):
         valid_dots = VGroup(*[Dot(pts[j], radius=0.08, color=TEAL) for j in range(4, 8)])
         # Mũi tên chỉ độ chênh +1 từ S_3 đến S_7
         gain_arrow = Arrow(
-            [pts[7][0] + 0.25, pts[3][1], 0],
-            [pts[7][0] + 0.25, pts[7][1], 0],
+            [pts[7][0] + 0.22, pts[3][1], 0],
+            [pts[7][0] + 0.22, pts[7][1], 0],
             buff=0.04, color=TEAL, stroke_width=2.6, tip_length=0.14,
         )
-        gain_lbl = MathTex("+1", font_size=26, color=TEAL).next_to(gain_arrow, RIGHT, buff=0.08)
+        gain_lbl = MathTex("+1", font_size=26, color=TEAL).next_to(gain_arrow, RIGHT, buff=0.06)
 
         # Nhãn ví dụ ở trên
         ex_lbl = make_inline_row(
             [T("Ví dụ:"), M_(r"y = (-1,\; +1,\; -1,\; +2)", INK), T("có tổng"), M_("1", TEAL)],
             text_size=23, buff=0.10,
-        ).move_to([0, 4.18, 0])
+        )
+        if ex_lbl.width > MAX_ROW_W - 0.16:
+            ex_lbl.scale_to_fit_width(MAX_ROW_W - 0.16)
+        ex_lbl.move_to([0, 4.18, 0])
 
         base = VGroup(ex_lbl, axis_zero, y_ticks, first_cycle, ext_cycle, dots, j_labs)
         mins = VGroup(min_line, min1, min3_ring, min3_dot, min3_lbl)
@@ -548,10 +556,16 @@ class TauLuonSieuTocScene(StudioMathScene):
         title = make_title("Tàu lượn siêu tốc")
         step = make_step_label("Đề bài")
 
-        mini_target = mini.copy().scale(0.76 / mini.height).move_to([3.08, 6.50, 0])
-        if mini_target.get_left()[0] < title[0].get_right()[0] + 0.25:
+        avail_left = title[0].get_right()[0] + 0.28
+        avail_right = 3.78
+        max_mini_w = max(0.7, avail_right - avail_left)
+        max_mini_h = min(0.74, (self.watermark.get_bottom()[1] - 0.10 - 6.12))
+        mini_target = mini.copy()
+        sc = min(max_mini_h / mini_target.height, max_mini_w / mini_target.width)
+        mini_target.scale(sc).move_to([(avail_left + avail_right) / 2.0, 6.48, 0])
+        if mini_target.get_left()[0] < title[0].get_right()[0] + 0.20:
             raise ValueError("hình thu nhỏ đè tiêu đề")
-        if mini_target.get_top()[1] > self.watermark.get_bottom()[1] - 0.08:
+        if mini_target.get_top()[1] > self.watermark.get_bottom()[1] - 0.06:
             raise ValueError("hình thu nhỏ đè huy hiệu")
 
         self.speak(
@@ -607,10 +621,10 @@ class TauLuonSieuTocScene(StudioMathScene):
         self.speak(
             "s1_2",
             Succession(
-                Write(page1, lag_ratio=0.03, run_time=2.5),
+                LaggedStart(*[smooth_reveal(p) for p in page1], lag_ratio=0.16, run_time=1.8),
                 self.focus(page1, [p1]).set_run_time(0.4),
             ),
-            pause=0.32, max_anim=3.0,
+            pause=0.32, max_anim=2.4,
         )
         self.speak("s1_3", self.focus(page1, [p2]), pause=0.32)
         self.speak("s1_4", self.focus(page1, [p3]), pause=0.32)
@@ -634,9 +648,12 @@ class TauLuonSieuTocScene(StudioMathScene):
         r3 = row(T("Mỗi đoạn đổ dốc chọn đúng"), M_("1"), T("nhịp lắp cảm biến."))
         g2 = layout_left_column([r1, r2, r3], top_y=-1.14, buff=0.30)
         q_box = make_box(
-            row(T("Hỏi có bao nhiêu phương án thiết kế thỏa mãn?", INK)),
+            VGroup(
+                row(T("Hỏi có bao nhiêu phương án")),
+                row(T("thiết kế thỏa mãn?")),
+            ).arrange(DOWN, buff=0.14),
             border_color=TEAL,
-        ).move_to([0, -4.45, 0])
+        ).move_to([0, -4.52, 0])
         self.assert_layout_safe(g2, "vung3", "tom_tat")
         self.assert_layout_safe(q_box, "vung3", "q_box")
 
@@ -749,7 +766,10 @@ class TauLuonSieuTocScene(StudioMathScene):
             "s3_5",
             FadeOut(g31, shift=UP * 0.08), FadeOut(old_b1_extras),
             new_step("Bước 2 · Tăng 1 nhịp lên ở khối đầu"),
-            ReplacementTransform(track["all"], track_lift["all"]),
+            Succession(
+                FadeOut(track["all"], run_time=0.45),
+                FadeIn(track_lift["all"], shift=UP * 0.22, run_time=0.8),
+            ),
             Create(extra_seg), FadeIn(extra_lbl),
             smooth_write(b2_1),
             max_anim=2.0,
@@ -862,7 +882,9 @@ class TauLuonSieuTocScene(StudioMathScene):
             row(T("Đáp số:", ANS_BORDER), M_("4620"), T("phương án")),
             fill_color=ANS_BG, border_color=ANS_BORDER,
         ).move_to([0, -2.95, 0])
-        cta = row(T("Theo dõi Ga Toán Học để học thêm nhiều bài hay nhé.", TEXT_SUB), sz=25)
+        cta = row(T("Theo dõi Ga Toán Học để học thêm nhiều bài hay.", TEXT_SUB), sz=24)
+        if cta.width > MAX_ROW_W:
+            cta.scale_to_fit_width(MAX_ROW_W)
         cta.move_to([0, -6.80, 0])
         self.assert_layout_safe(ans, "vung3", "dap_so")
         self.assert_layout_safe(cta, "vung4", "cta")
