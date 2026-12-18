@@ -4,22 +4,28 @@ import numpy as np
 
 use_serif_text()  # toàn bộ chữ tiếng Việt dùng serif Latin Modern (nét LaTeX)
 
+# Toàn văn đề ở dạng đọc thành lời (build.py kiểm từng câu xuất hiện nguyên văn trong thoại Hồi 1)
+DE_BAI = (
+    'Một bảng đèn LED trang trí hình vuông kích thước năm nhân năm gồm hai mươi lăm ô vuông nhỏ, năm hàng đánh số từ một đến năm từ trên xuống dưới và năm cột đánh số từ một đến năm từ trái sang phải. Mỗi ô đèn phát sáng đúng một trong ba màu: Đỏ, Vàng, Xanh sao cho hai ô chung cạnh luôn khác màu nhau.'
+    " " 'Khi xét từ một ô sang một ô kề nó, chung cạnh, sự chuyển màu theo đúng thứ tự vòng tròn Đỏ sang Vàng sang Xanh sang Đỏ được gọi là chuyển màu thuận, còn theo chiều ngược lại, Đỏ sang Xanh sang Vàng sang Đỏ, được gọi là chuyển màu ngược.'
+    " " 'Một cách hiển thị của bảng đèn được gọi là đạt chuẩn nếu thỏa mãn đồng thời hai yêu cầu sau:'
+    " " 'Trên viền ngoài của bảng đèn: Dọc hàng một và hàng năm, từ trái sang phải, cả bốn lần chuyển màu liên tiếp đều là chuyển màu ngược.'
+    " " 'Dọc cột một, từ trên xuống dưới, hai lần chuyển màu đầu là chuyển màu ngược và hai lần chuyển màu sau là chuyển màu thuận. Dọc cột năm, từ trên xuống dưới, hai lần chuyển màu đầu là chuyển màu thuận và hai lần chuyển màu sau là chuyển màu ngược.'
+    " " 'Không có khối vuông hai nhân hai ô nào trên bảng đèn mà cả bốn lần chuyển màu, theo chiều sang phải và xuống dưới, đều là chuyển màu thuận.'
+    " " 'Chọn ngẫu nhiên một cách hiển thị đạt chuẩn của bảng đèn. Biết rằng ô bốn bốn khác màu với ô năm năm, tính xác suất để ô hai hai cùng màu với ô một một. Làm tròn đến hàng phần trăm.'
+)
+
 SEGMENTS = [
-    # Hồi 1 - cảnh mở đầu (hook) rồi đọc đề
+    # Hồi 1 - cảnh mở đầu (hook) rồi đọc NGUYÊN VĂN đề, đúng chữ trên màn hình
     ("s1_0", "Đoán nhanh nhé. Ô này cùng màu ô góc với xác suất bao nhiêu?"),
-    ("s1_1", "Đề hơi dài, nhưng nhớ để ý ô bốn bốn và ô năm năm nhé."),
-    ("s1_2", "Bảng đèn hình vuông năm nhân năm, gồm hai mươi lăm ô. Mỗi ô sáng một trong ba màu đỏ, vàng, xanh, "
-             "và hai ô chung cạnh luôn khác màu."),
-    ("s1_3", "Đi từ một ô sang ô kề nó, nếu màu đổi theo vòng đỏ, vàng, xanh rồi về đỏ thì gọi là chuyển màu thuận. "
-             "Đi theo chiều ngược lại là chuyển màu ngược."),
-    ("s1_4", "Bảng đèn gọi là đạt chuẩn nếu thỏa mãn đồng thời hai yêu cầu sau."),
-    ("s1_5", "Yêu cầu thứ nhất nói về viền ngoài. Dọc hàng một và hàng năm, từ trái sang phải, "
-             "cả bốn lần chuyển màu đều là ngược."),
-    ("s1_6", "Dọc cột một từ trên xuống, hai lần đầu ngược, hai lần sau thuận. "
-             "Còn cột năm thì đảo lại: hai lần đầu thuận, hai lần sau ngược."),
-    ("s1_7", "Yêu cầu thứ hai: không có khối vuông hai nhân hai nào mà cả bốn lần chuyển màu, "
-             "sang phải và xuống dưới, đều là thuận."),
-    ("s1_8", "Câu hỏi: biết ô bốn bốn khác màu ô năm năm, tính xác suất để ô hai hai cùng màu ô một một."),
+    ("s1_1", "Đề hơi dài, mình cùng đọc kỹ nhé."),
+    ("s1_2", "Câu hai. " + 'Một bảng đèn LED trang trí hình vuông kích thước năm nhân năm gồm hai mươi lăm ô vuông nhỏ, năm hàng đánh số từ một đến năm từ trên xuống dưới và năm cột đánh số từ một đến năm từ trái sang phải. Mỗi ô đèn phát sáng đúng một trong ba màu: Đỏ, Vàng, Xanh sao cho hai ô chung cạnh luôn khác màu nhau.'),
+    ("s1_3", 'Khi xét từ một ô sang một ô kề nó, chung cạnh, sự chuyển màu theo đúng thứ tự vòng tròn Đỏ sang Vàng sang Xanh sang Đỏ được gọi là chuyển màu thuận, còn theo chiều ngược lại, Đỏ sang Xanh sang Vàng sang Đỏ, được gọi là chuyển màu ngược.'),
+    ("s1_4", 'Một cách hiển thị của bảng đèn được gọi là đạt chuẩn nếu thỏa mãn đồng thời hai yêu cầu sau:'),
+    ("s1_5", "Yêu cầu thứ nhất. " + 'Trên viền ngoài của bảng đèn: Dọc hàng một và hàng năm, từ trái sang phải, cả bốn lần chuyển màu liên tiếp đều là chuyển màu ngược.'),
+    ("s1_6", 'Dọc cột một, từ trên xuống dưới, hai lần chuyển màu đầu là chuyển màu ngược và hai lần chuyển màu sau là chuyển màu thuận. Dọc cột năm, từ trên xuống dưới, hai lần chuyển màu đầu là chuyển màu thuận và hai lần chuyển màu sau là chuyển màu ngược.'),
+    ("s1_7", "Yêu cầu thứ hai. " + 'Không có khối vuông hai nhân hai ô nào trên bảng đèn mà cả bốn lần chuyển màu, theo chiều sang phải và xuống dưới, đều là chuyển màu thuận.'),
+    ("s1_8", 'Chọn ngẫu nhiên một cách hiển thị đạt chuẩn của bảng đèn. Biết rằng ô bốn bốn khác màu với ô năm năm, tính xác suất để ô hai hai cùng màu với ô một một. Làm tròn đến hàng phần trăm.'),
     # Hồi 2 - tóm tắt
     ("s2_1", "Tóm tắt lại. Ta có bảng năm nhân năm, hàng đánh số từ trên xuống, cột đánh số từ trái sang."),
     ("s2_2", "Vòng màu thuận là đỏ sang vàng, vàng sang xanh, xanh về đỏ. Đi ngược vòng này là chuyển ngược."),
@@ -376,10 +382,10 @@ class Led5x5ChuyenMauScene(StudioMathScene):
         page2 = self.page([p4, p5, p6, p7, p8, p9], [0.2, 0.2, 0.2, 0.34, 0.34, 0])
         self.assert_layout_safe(page2, "vung2_3", "de_trang2")
         page2.set_opacity(1)
-        self.speak("s1_5", FadeOut(page1, shift=UP * 0.3), new_step("Đề bài · trang 2/2"),
-                   Write(page2, lag_ratio=0.04), max_anim=3.6, pause=0.1)
-        self.wait(0.01)
-        self.play(self.focus(page2, [p4, p5]), run_time=0.6)
+        self.speak("s1_5", Succession(
+            AnimationGroup(FadeOut(page1, shift=UP * 0.3), new_step("Đề bài · trang 2/2"), run_time=0.5),
+            Write(page2, lag_ratio=0.04, run_time=2.6),
+            self.focus(page2, [p4, p5]).set_run_time(0.4)), pause=0.32, max_anim=3.5)
         self.speak("s1_6", self.focus(page2, [p4, p6, p7]), pause=0.32)
         self.speak("s1_7", self.focus(page2, [p8]), pause=0.32)
         self.speak("s1_8", self.focus(page2, [p9]), pause=0.72)
