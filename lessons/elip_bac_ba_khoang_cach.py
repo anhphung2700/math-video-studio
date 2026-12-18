@@ -3,9 +3,14 @@ from studio_core import *
 import numpy as np
 
 SEGMENTS = [
-    ("s1_1", "Một bài toán thực tế rất hay, kết hợp e-líp và hàm bậc ba."),
-    ("s1_2", "Tìm khoảng cách lớn nhất từ đường cong đến đoạn thẳng A Bê."),
-    ("s2_1", "Khuôn viên dạng e-líp có trục lớn mười mét, trục bé sáu mét."),
+    # Hồi 1 - đọc trọn vẹn đề bài (chưa tóm tắt, chưa dựng hình)
+    ("s1_1", "Bài e-líp kết hợp hàm bậc ba này, nhìn khó nhưng giải chỉ ba bước. Trước hết, cùng đọc kỹ đề bài."),
+    ("s1_2", "Một khuôn viên có dạng hình e-líp, trục lớn dài mười mét, trục bé dài sáu mét."),
+    ("s1_3", "Người ta làm một lối đi có dạng đường cong Cê, là đồ thị của hàm số bậc ba, nhận tâm O của e-líp làm tâm đối xứng."),
+    ("s1_4", "Đường cong Cê tiếp xúc với e-líp tại hai điểm A và Bê, nằm trên hai đường thẳng vuông góc với trục lớn, đi qua hai tiêu điểm."),
+    ("s1_5", "Gọi đê là khoảng cách lớn nhất từ một điểm em-mờ trên cung A Bê của đường cong Cê đến đoạn thẳng A Bê. Tính đê, làm tròn đến hàng phần trăm."),
+    # Hồi 2 - sau khi đọc hết đề mới tóm tắt và dựng hình
+    ("s2_1", "Đọc xong đề, ta tóm tắt: khuôn viên e-líp có trục lớn mười mét, trục bé sáu mét."),
     ("s2_2", "Đường cong Cê là hàm bậc ba, nhận tâm O làm tâm đối xứng."),
     ("s2_3", "Cê tiếp xúc với e-líp tại A và Bê, nằm ngay trên hai tiêu điểm."),
     ("s2_4", "Tính khoảng cách lớn nhất đê từ cung A Bê đến đoạn thẳng A Bê."),
@@ -102,21 +107,45 @@ class ElipBacBaKhoangCachScene(StudioMathScene):
 
         title = make_title("Khoảng cách cực đại")
         pin = make_pin_note([T("Tìm"), M_(r"d_{\max}"), T("với"), M_("M"), T("trên cung"), M_("AB")])
-        step = make_step_label("Mở đầu")
+        step = make_step_label("Đề bài")
 
-        # ================= HỒI 1 =================
+        # ================= HỒI 1: ĐỌC TRỌN VĂN ĐỀ (chưa tóm tắt) =================
+        sz, pt = 28, 0.56
+
+        p1 = make_paragraph([("b", "Bài toán."), ("t", "Một khuôn viên có dạng hình elip"), ("m", r"(E)"),
+                             ("t", "với trục lớn dài"), ("m", r"10\text{ m}"), ("t", "và trục bé dài"),
+                             ("m", r"6\text{ m}"), ("t", ".")], text_size=sz, pitch=pt)
+        p2 = make_paragraph([("t", "Người ta làm một lối đi có dạng đường cong"), ("m", r"(C)"),
+                             ("t", ", là đồ thị của một hàm số bậc ba nhận tâm"), ("m", "O"),
+                             ("t", "của elip làm tâm đối xứng.")], text_size=sz, pitch=pt)
+        p3 = make_paragraph([("m", r"(C)"), ("t", "tiếp xúc với"), ("m", r"(E)"), ("t", "tại hai điểm"),
+                             ("m", "A"), ("t", "và"), ("m", "B"),
+                             ("t", "nằm trên hai đường thẳng vuông góc với trục lớn đi qua hai tiêu điểm"),
+                             ("m", "F_1, F_2"), ("t", ".")], text_size=sz, pitch=pt)
+        p4 = make_paragraph([("t", "Gọi"), ("m", "d"), ("t", "là khoảng cách lớn nhất từ một điểm"), ("m", "M"),
+                             ("t", "trên cung"), ("m", "AB"), ("t", "của"), ("m", r"(C)"),
+                             ("t", "đến đoạn thẳng"), ("m", "AB"),
+                             ("t", ". Tính"), ("m", "d"), ("t", ", làm tròn đến hàng phần trăm.")],
+                            text_size=sz, pitch=pt)
+        paras = [p1, p2, p3, p4]
+        top = Z2_STAGE[1] - 0.12
+        for para, gap in zip(paras, [0.4, 0.4, 0.4, 0]):
+            para.shift([0, top - para.get_top()[1], 0])
+            top = para.get_bottom()[1] - gap
+        page = VGroup(*paras)
+        self.assert_layout_safe(page, "vung2_3", "de_bai")
+
+        def focus(keep):
+            return AnimationGroup(*[q.animate.set_opacity(1.0 if any(q is k for k in keep) else 0.28)
+                                    for q in paras])
+
         self.add(title, step)
-        self.speak("s1_1", LaggedStart(Create(axes), Create(ellipse), Create(curve),
-                                       FadeIn(fig_AB), Create(AB), lag_ratio=0.35), pause=0.38)
-        q_box = make_box(VGroup(row(T("Tính khoảng cách lớn nhất"), M_("d")),
-                                row(T("từ cung"), M_("AB"), T("đến đoạn"), M_("AB"))
-                                ).arrange(DOWN, buff=0.18),
-                         border_color=TEAL)
-        q_box.move_to([0, -2.6, 0])
-        cta1 = row(T("Cùng xem từng bước giải nhé.", TEXT_SUB)).move_to([0, -6.8, 0])
-        self.assert_layout_safe(q_box, "vung3", "q_box")
-        self.speak("s1_2", FadeIn(q_box), FadeIn(cta1), pause=0.85)
-        self.mark_qa("hoi1_mo_dau")
+        self.speak("s1_1", Write(page, lag_ratio=0.04), pause=0.32, max_anim=3.6)
+        self.speak("s1_2", focus([p1]), pause=0.32)
+        self.speak("s1_3", focus([p2]), pause=0.32)
+        self.speak("s1_4", focus([p3]), pause=0.32)
+        self.speak("s1_5", focus([p4]), pause=0.72)
+        self.mark_qa("hoi1_de_bai")
 
         # ================= HỒI 2 =================
         r1 = row(T("Elip (E) có trục lớn"), M_(r"10\text{ m}", BLUE), T("và trục bé"), M_(r"6\text{ m}", BLUE))
@@ -125,8 +154,10 @@ class ElipBacBaKhoangCachScene(StudioMathScene):
         step2 = make_step_label("Đề bài · Dữ kiện")
         g2 = layout_left_column([r1, r2, r3])
         self.assert_layout_safe(g2, "vung3", "hoi2")
-        self.speak("s2_1", FadeOut(q_box), FadeOut(cta1), FadeOut(step), FadeIn(step2), pulse(ellipse), FadeIn(dim10), FadeIn(dim6),
-                   FadeIn(r1), pause=0.38)
+        self.speak("s2_1", FadeOut(page, shift=UP * 0.3), FadeOut(step), FadeIn(step2),
+                   LaggedStart(Create(axes), Create(ellipse), Create(curve),
+                               FadeIn(fig_AB), Create(AB), lag_ratio=0.3),
+                   FadeIn(dim10), FadeIn(dim6), FadeIn(r1), pause=0.38, max_anim=2.8)
         self.speak("s2_2", flash_edge(curve), pulse(dot_O), FadeIn(r2), pause=0.38)
         self.speak("s2_3", FadeIn(foci), pulse(dot_A), pulse(dot_B), FadeIn(r3), pause=0.38)
         end_box = make_box(VGroup(row(T("Tìm"), M_(r"d = \max d(M, AB)")),

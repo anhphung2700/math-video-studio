@@ -79,6 +79,8 @@ Mục tiêu: như thầy giáo viết bảng/sách in, không phải slide quả
    CẤM mở bài kiểu "Xin chào các bạn...", "Hôm nay chúng ta cùng giải...". Đồng thời viết mượt tiêu đề
    (`smooth_write`) rồi trích toàn văn đề bằng `make_paragraph` (chia 1-2 trang trong vùng `"vung2_3"`),
    đọc tới đâu làm sáng đoạn đó, các đoạn khác mờ 0.28. Không dùng ảnh chụp đề.
+   **Luật khóa: phải đọc HẾT toàn văn đề (đến tận câu hỏi cuối) rồi mới sang Hồi 2.** Hồi 1 chưa được dựng hình, chưa tóm tắt,
+   chưa hiện hộp câu hỏi; đề đủ dài thì chia 2 trang. Mọi bài đều phải có ít nhất 1 segment đọc cho mỗi đoạn của đề.
 2. **Hồi 2 – Tóm tắt & dựng hình**: ẩn mượt đề (`FadeOut(..., shift=UP*0.3)`), dựng hình vẽ/bảng ở Vùng 2 gắn đủ
    thông số + vài câu tóm tắt ngắn ở Vùng 3 + hộp câu hỏi (`make_box`).
 3. **Hồi 3–4 – Định hướng & giải chi tiết 5 nấc, không nhảy cóc**: mỗi bước tính đi đủ
