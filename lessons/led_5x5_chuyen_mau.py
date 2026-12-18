@@ -5,8 +5,9 @@ import numpy as np
 use_serif_text()  # toàn bộ chữ tiếng Việt dùng serif Latin Modern (nét LaTeX)
 
 SEGMENTS = [
-    # Hồi 1 - đọc đề
-    ("s1_1", "Hôm nay ta giải một bài xác suất rất thú vị về bảng đèn LED ba màu. Trước hết, cùng đọc kỹ đề bài."),
+    # Hồi 1 - cảnh mở đầu (hook) rồi đọc đề
+    ("s1_0", "Đoán nhanh nhé. Ô này cùng màu ô góc với xác suất bao nhiêu?"),
+    ("s1_1", "Đề hơi dài, nhưng nhớ để ý ô bốn bốn và ô năm năm nhé."),
     ("s1_2", "Bảng đèn hình vuông năm nhân năm, gồm hai mươi lăm ô. Mỗi ô sáng một trong ba màu đỏ, vàng, xanh, "
              "và hai ô chung cạnh luôn khác màu."),
     ("s1_3", "Đi từ một ô sang ô kề nó, nếu màu đổi theo vòng đỏ, vàng, xanh rồi về đỏ thì gọi là chuyển màu thuận. "
@@ -88,6 +89,50 @@ def row(*parts):
 
 def cpos(i, j):
     return np.array([GX0 + (j - 0.5) * CELL, GY0 - (i - 0.5) * CELL, 0.0])
+
+
+# ---- Cảnh mở đầu: bảng LED thật (nền tối, ô phát sáng) ----
+LED = {C_D: "#F87171", C_V: "#FBBF24", C_X: "#4ADE80"}
+LED_OFF = "#334155"
+PANEL = "#1E293B"
+HCELL = 0.98
+HOOK_C = np.array([0.0, 2.62, 0.0])
+NEXT = {C_D: C_V, C_V: C_X, C_X: C_D}       # chuyển màu thuận
+# Một cách hiển thị đạt chuẩn (đúng lời giải, trường hợp ô (2;2) màu Đỏ)
+HOOK_BOARD = ["DXVDX",
+              "XDXVD",
+              "VXVDV",
+              "XVDVD",
+              "DXVDX"]
+
+
+def _check_hook_board():
+    b = HOOK_BOARD
+    thuan = lambda a, c: NEXT[a] == c
+    for i in range(5):
+        for j in range(5):
+            if j < 4:
+                assert b[i][j] != b[i][j + 1]
+            if i < 4:
+                assert b[i][j] != b[i + 1][j]
+    for r in (0, 4):
+        assert all(not thuan(b[r][j], b[r][j + 1]) for j in range(4))
+    col = lambda j: [b[i][j] for i in range(5)]
+    c1, c5 = col(0), col(4)
+    assert [thuan(c1[k], c1[k + 1]) for k in range(4)] == [False, False, True, True]
+    assert [thuan(c5[k], c5[k + 1]) for k in range(4)] == [True, True, False, False]
+    for i in range(4):
+        for j in range(4):
+            assert not (thuan(b[i][j], b[i][j + 1]) and thuan(b[i + 1][j], b[i + 1][j + 1])
+                        and thuan(b[i][j], b[i + 1][j]) and thuan(b[i][j + 1], b[i + 1][j + 1]))
+    assert b[3][3] != b[4][4]
+
+
+_check_hook_board()
+
+
+def hpos(i, j):
+    return HOOK_C + np.array([(j - 3) * HCELL, (3 - i) * HCELL, 0.0])
 
 
 def serif(s, size, color=INK, weight=NORMAL):
@@ -199,10 +244,80 @@ class Led5x5ChuyenMauScene(StudioMathScene):
         return AnimationGroup(*anims)
 
     # ------------------------------------------------------------------ #
+    def build_hook_board(self):
+        """Bảng LED 5x5 nền tối, ô bo góc phát sáng; trả (nhóm, dict ô)."""
+        panel = RoundedRectangle(corner_radius=0.22, width=5 * HCELL + 0.36, height=5 * HCELL + 0.36,
+                                 fill_color=PANEL, fill_opacity=1, stroke_color="#0F172A", stroke_width=2)
+        panel.move_to(HOOK_C)
+        cells = {}
+        for i in range(1, 6):
+            for j in range(1, 6):
+                c = RoundedRectangle(corner_radius=0.12, width=HCELL - 0.12, height=HCELL - 0.12,
+                                     fill_color=LED_OFF, fill_opacity=1, stroke_width=0)
+                cells[(i, j)] = c.move_to(hpos(i, j))
+        return VGroup(panel, *cells.values()), cells
+
+    def flicker(self, cells, seed=7, frames=9):
+        """Ô đổi màu loạn xạ rồi khựng lại từng ô, lan từ góc dưới phải về ô (1;1)."""
+        rng = np.random.default_rng(seed)
+        keys = list(cells)
+        seq = {k: [LED[c] for c in rng.choice([C_D, C_V, C_X], frames)] for k in keys}
+        order = sorted(keys, key=lambda k: (-(k[0] + k[1]), k[0]))
+        lock_at = {k: 0.42 + 0.55 * n / (len(order) - 1) for n, k in enumerate(order)}
+
+        def upd(group, a):
+            f = int(a * 26) % frames
+            for k, cell in cells.items():
+                col = LED[HOOK_BOARD[k[0] - 1][k[1] - 1]] if a >= lock_at[k] else seq[k][f]
+                cell.set_fill(col, 1)
+        return UpdateFromAlphaFunc(VGroup(*cells.values()), upd)
+
+    def cold_open(self):
+        board, cells = self.build_hook_board()
+        # khung hình đầu tiên đã có bảng sáng (làm ảnh bìa TikTok)
+        rng = np.random.default_rng(3)
+        for cell in cells.values():
+            cell.set_fill(LED[rng.choice([C_D, C_V, C_X])], 1)
+        self.add(board)
+
+        ring = RoundedRectangle(corner_radius=0.14, width=HCELL - 0.02, height=HCELL - 0.02,
+                                stroke_color="#F8FAFC", stroke_width=6, fill_opacity=0).move_to(hpos(1, 1))
+        qmark = MathTex("?", font_size=64, color="#F8FAFC").move_to(hpos(2, 2))
+        link = CurvedArrow(hpos(1, 1) + np.array([0.30, -0.06, 0]), hpos(2, 2) + np.array([0.06, 0.30, 0]),
+                           angle=-TAU / 6, color="#F8FAFC", stroke_width=4, tip_length=0.16)
+        hook_q = make_inline_row([T("Ô"), M_(r"\boldsymbol{(2;2)}"), T("cùng màu ô"), M_(r"\boldsymbol{(1;1)?}")],
+                                 text_size=42, weight=BOLD, buff=0.18)
+        hook_q.move_to([0, -1.75, 0])
+        sub = make_inline_row([T("Đoán trước khi xem lời giải.", TEXT_SUB)], text_size=26)
+        sub.next_to(hook_q, DOWN, buff=0.34)
+        self.assert_layout_safe(board, "vung2", "hook_board")
+        self.assert_layout_safe(VGroup(hook_q, sub), "vung3", "hook_text")
+
+        self.speak("s1_0", Succession(
+            self.flicker(cells, ).set_run_time(1.7),
+            AnimationGroup(cells[(2, 2)].animate.set_fill(LED_OFF, 1), Create(ring),
+                           FadeIn(qmark, scale=1.6), run_time=0.45),
+            AnimationGroup(Create(link), smooth_write(hook_q), run_time=0.6),
+            smooth_reveal(sub, run_time=0.35),
+        ), pause=0.32, max_anim=3.1)
+        self.mark_qa("hoi1_hook")
+        mini = VGroup(board, ring, qmark, link)
+        return mini, VGroup(hook_q, sub)
+
     def construct(self):
-        title = make_title("Bảng đèn LED ba màu")
+        mini, hook_text = self.cold_open()
+        title = make_title("Bảng LED ba màu")
         step = make_step_label("Đề bài · trang 1/2")
-        self.add(title)
+        mini_target = mini.copy().scale(0.80 / mini.height).move_to([3.3, 6.52, 0])
+        mini_target[1].set_stroke(width=1.6)   # viền ô (1;1)
+        mini_target[3].set_stroke(width=1.2)   # mũi tên
+        if mini_target.get_left()[0] < title[0].get_right()[0] + 0.3:
+            raise ValueError("bảng thu nhỏ đè tiêu đề")
+        if mini_target.get_top()[1] > self.watermark.get_bottom()[1] - 0.08:
+            raise ValueError("bảng thu nhỏ đè huy hiệu")
+        self.speak("s1_1", FadeOut(hook_text, shift=DOWN * 0.2),
+                   Transform(mini, mini_target), smooth_write(title), smooth_reveal(step),
+                   pause=0.32, max_anim=1.8)
 
         def new_step(text):
             nonlocal step
@@ -227,9 +342,8 @@ class Led5x5ChuyenMauScene(StudioMathScene):
         page1 = self.page([p1, p2, p3], [0.34, 0.34, 0])
         self.assert_layout_safe(page1, "vung2_3", "de_trang1")
 
-        self.add(step)
-        self.speak("s1_1", Write(page1, lag_ratio=0.04), pause=0.32, max_anim=3.6)
-        self.speak("s1_2", self.focus(page1, [p1]), pause=0.32)
+        self.speak("s1_2", Succession(Write(page1, lag_ratio=0.04, run_time=2.6),
+                                      self.focus(page1, [p1]).set_run_time(0.4)), pause=0.32, max_anim=3.0)
         self.speak("s1_3", self.focus(page1, [p2]), pause=0.32)
         self.speak("s1_4", self.focus(page1, [p3]), pause=0.72)
         self.mark_qa("hoi1_de_trang1")
@@ -288,7 +402,7 @@ class Led5x5ChuyenMauScene(StudioMathScene):
         self.assert_layout_safe(g2, "vung3", "tom_tat")
         self.assert_layout_safe(q_box, "vung3", "q_box")
 
-        self.speak("s2_1", FadeOut(page2, shift=UP * 0.3), new_step("Tóm tắt đề"),
+        self.speak("s2_1", FadeOut(page2, shift=UP * 0.3), FadeOut(mini), new_step("Tóm tắt đề"),
                    LaggedStart(Create(cells, lag_ratio=0.03), Write(nums), lag_ratio=0.4),
                    Write(r1), max_anim=2.2)
         self.speak("s2_2", LaggedStart(*[FadeIn(n, scale=0.85) for n in wheel[1]], Create(wheel[0]),
