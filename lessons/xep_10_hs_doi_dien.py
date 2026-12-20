@@ -341,16 +341,16 @@ class Xep10HsDoiDienScene(StudioMathScene):
         for c_idx, val in enumerate(HOOK_ROW2, 1):
             target_pos[val] = np.array([h_xs[c_idx - 1], h_r2, 0.0])
 
-        # Dấu tổng "= S" dưới mỗi cột sau khi khớp cặp
+        # Dấu nối cặp đối diện đặt sau mặt bàn (z=0) để không cắt qua số 1..5
         sum_marks = VGroup()
         for cx in h_xs:
             arr = DoubleArrow(
                 [cx, h_r2 + 0.42, 0], [cx, h_r1 - 0.42, 0],
                 buff=0, color=BLUE, stroke_width=2.2, tip_length=0.11,
             )
-            arr.set_opacity(0.45)
+            arr.set_opacity(0.65)
             sum_marks.add(arr)
-        sum_marks.set_z_index(1)
+        sum_marks.set_z_index(0)
 
         # Thẻ 4 ý hỏi chấm ở cuối Vùng 2
         tf_chips = VGroup()
@@ -728,11 +728,12 @@ class Xep10HsDoiDienScene(StudioMathScene):
         for k in range(5):
             cx = COL_XS[k]
             arr = DoubleArrow(
-                [cx + 0.28, ROW2_Y + SEAT_H / 2 + 0.04, 0],
-                [cx + 0.28, ROW1_Y - SEAT_H / 2 - 0.04, 0],
+                [cx, ROW2_Y + SEAT_H / 2 + 0.04, 0],
+                [cx, ROW1_Y - SEAT_H / 2 - 0.04, 0],
                 buff=0, color=BLUE, stroke_width=2.0, tip_length=0.10,
             )
             flip_arrows.add(arr)
+        flip_arrows.set_z_index(0)
         flip_note = row(T("Mỗi cột có"), M_("2"), T("cách đổi chỗ hai dãy"), M_(r"\Rightarrow 2^5", BLUE), T("cách."), size=22)
         flip_note.move_to([0.52, 0.60, 0])
         self.assert_layout_safe(VGroup(perm_brace, perm_lbl, flip_arrows, flip_note), "vung2", "buoc2_stage")
@@ -838,7 +839,7 @@ class Xep10HsDoiDienScene(StudioMathScene):
             seats[(2, 5)].animate.set_fill(SEAT_FILL, 0.95).set_stroke(TEXT_SUB, 1.8),
             seats[(2, 1)].animate.set_fill(SEAT_FILL, 0.95).set_stroke(TEXT_SUB, 1.8),
             r2_labs[0].animate.set_color(INK),
-            new_step("Bước 4 · Ý b (không kề nhau)"),
+            new_step("Bước 4 · Ý b (không kề)"),
             seats[(1, 2)].animate.set_fill(ORANGE_FILL, 0.42).set_stroke(ORANGE, 2.6),
             r1_labs[1].animate.set_color(ORANGE),
             Create(adj_brace), smooth_reveal(adj_lbl),
@@ -915,7 +916,7 @@ class Xep10HsDoiDienScene(StudioMathScene):
             ("d)", [T("Xác suất biến cố"), M_(r"A{:}\; P(A) = \frac{1}{945}")], "Đúng", TEAL),
         ]
         card_rows = VGroup()
-        row_ys = [3.96, 2.98, 2.04, 1.10]
+        row_ys = [4.02, 2.94, 1.90, 0.90]
         row_rules = VGroup()
         for (lbl_id, desc_parts, verdict, vcol), ry in zip(summary_spec, row_ys):
             left_m = row(T(lbl_id, INK), *desc_parts, size=24)
@@ -926,7 +927,7 @@ class Xep10HsDoiDienScene(StudioMathScene):
             right_m.shift([LEFT_COL_X + MAX_ROW_W - right_m.get_right()[0], ry - right_m.get_center()[1], 0])
             card_rows.add(VGroup(left_m, right_m))
             row_rules.add(Line(
-                [LEFT_COL_X, ry - 0.48, 0], [LEFT_COL_X + MAX_ROW_W, ry - 0.48, 0],
+                [LEFT_COL_X, ry - 0.54, 0], [LEFT_COL_X + MAX_ROW_W, ry - 0.54, 0],
                 color=HAIRLINE, stroke_width=0.9,
             ))
         scorecard = VGroup(card_title, hdr_rule, card_rows, row_rules)
@@ -960,8 +961,8 @@ class Xep10HsDoiDienScene(StudioMathScene):
         ans_box = make_box(
             VGroup(
                 row(T("Đáp án Câu 4", AMBER), size=30),
-                row(M_("a)"), T("Sai", ORANGE), size=30),
-                row(M_("b), c), d)"), T("Đúng", TEAL), size=30),
+                row(T("a)"), T("Sai", ORANGE), size=30),
+                row(T("b), c), d)"), T("Đúng", TEAL), size=30),
             ).arrange(DOWN, buff=0.18),
             fill_color=ANS_BG,
             border_color=ANS_BORDER,
