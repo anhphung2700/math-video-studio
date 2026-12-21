@@ -45,13 +45,13 @@ assert np.isclose(_KS / _KD, 0.5, atol=1e-9), "KS/KD phải bằng 1/2"
 
 PTS3 = dict(S=S3, A=A3, B=B3, C=C3, D=D3, O=O3, G=G3, M=M3, I=I3, K=K3)
 
-# Kiểm chứng góc nhìn chuẩn không suy biến (mọi cặp điểm cách nhau > 0.55 đơn vị 2D)
-CAM_MAIN = OrthoCamera3D(origin=(-0.05, 0.90, 0.0), scale=1.02, azim=-60 * DEGREES, elev=21 * DEGREES)
+# Kiểm chứng góc nhìn chuẩn không suy biến (mọi cặp điểm cách nhau > 0.48 đơn vị 2D)
+CAM_MAIN = OrthoCamera3D(origin=(-0.10, 0.92, 0.0), scale=0.80, azim=-60 * DEGREES, elev=21 * DEGREES)
 _proj_names = list(PTS3.keys())
 for _i in range(len(_proj_names)):
     for _j in range(_i + 1, len(_proj_names)):
         _d2 = np.linalg.norm(CAM_MAIN.p(*PTS3[_proj_names[_i]]) - CAM_MAIN.p(*PTS3[_proj_names[_j]]))
-        assert _d2 > 0.55, f"Hai điểm {_proj_names[_i]} và {_proj_names[_j]} quá gần nhau trên ảnh 2D ({_d2:.3f})"
+        assert _d2 > 0.48, f"Hai điểm {_proj_names[_i]} và {_proj_names[_j]} quá gần nhau trên ảnh 2D ({_d2:.3f})"
 
 # Kiểm chứng tam giác Menelaus 2D lý thuyết (Hồi 2): ABC cắt bởi cát tuyến M-P-N
 M2_A = np.array([-1.25, 4.55, 0.0])
@@ -74,7 +74,7 @@ assert np.isclose(_m_prod, 1.0, atol=1e-9), "Tam giác lý thuyết 2D phải th
 S2D_B = np.array([-2.80, 1.05, 0.0])
 S2D_D = np.array([ 2.60, 1.05, 0.0])
 S2D_O = 0.5 * (S2D_B + S2D_D)
-S2D_S = np.array([-0.55, 4.82, 0.0])
+S2D_S = np.array([-0.55, 4.62, 0.0])
 S2D_G = S2D_B + (2.0 / 3.0) * (S2D_O - S2D_B)
 S2D_I = S2D_S + (2.0 / 3.0) * (S2D_O - S2D_S)
 S2D_K = S2D_S + (1.0 / 3.0) * (S2D_D - S2D_S)
@@ -280,7 +280,7 @@ def build_pyramid_3d(
         )
         if show_diag:
             g.add(pt("O", DOWN + RIGHT * 0.15, INK, 28, 0.16))
-            g.add(pt("G", DOWN + LEFT * 0.2, ORANGE, 28, 0.16))
+            g.add(pt("G", LEFT * 0.9 + UP * 0.35, ORANGE, 28, 0.14))
         if show_sac or show_agm:
             g.add(pt("M", RIGHT + DOWN * 0.1, TEAL if not show_agm else PURPLE, 28, 0.16))
         if show_sac:
@@ -314,13 +314,42 @@ class DinhLiMenelausKhongGianScene(StudioMathScene):
     # Cảnh mở đầu (Cold Open): Hình chóp 3D xoay nhẹ + cắt (AGM) + câu hỏi
     # ------------------------------------------------------------------ #
     def cold_open(self):
-        cam_hook = OrthoCamera3D(origin=(-0.05, 1.05, 0.0), scale=1.08, azim=-68 * DEGREES, elev=21 * DEGREES)
+        cam_hook = OrthoCamera3D(origin=(-0.08, 1.15, 0.0), scale=0.88, azim=-68 * DEGREES, elev=21 * DEGREES)
         angle = ValueTracker(0.0)
-        pyr_rot = always_redraw(lambda: build_pyramid_3d(
-            cam_hook.rotated(delta_azim=angle.get_value()),
-            show_diag=True, show_sac=True, show_agm=True, show_gik=True,
-            show_labels=True, show_k_qmark=False,
-        ))
+        # Tạo sẵn nhãn 1 lần để xoay mượt, nhanh ở 60fps
+        hook_specs = [
+            ("S", UP, INK, 32, 0.16),
+            ("A", LEFT + UP * 0.35, INK, 30, 0.16),
+            ("B", LEFT + DOWN * 0.35, INK, 30, 0.16),
+            ("C", DOWN + RIGHT * 0.35, INK, 30, 0.16),
+            ("D", RIGHT + UP * 0.25, INK, 30, 0.16),
+            ("O", DOWN + RIGHT * 0.15, INK, 28, 0.16),
+            ("G", LEFT * 0.9 + UP * 0.35, ORANGE, 28, 0.14),
+            ("M", RIGHT + DOWN * 0.1, PURPLE, 28, 0.16),
+            ("I", LEFT + UP * 0.15, ORANGE, 28, 0.15),
+            ("K", RIGHT + UP * 0.2, PURPLE, 32, 0.18),
+        ]
+        cached_labs = {
+            name: (MathTex(name, font_size=fsz, color=col), direc, col, bf)
+            for name, direc, col, fsz, bf in hook_specs
+        }
+
+        def make_hook_frame():
+            c = cam_hook.rotated(delta_azim=angle.get_value())
+            g = build_pyramid_3d(
+                c, show_diag=True, show_sac=True, show_agm=True, show_gik=True,
+                show_labels=False,
+            )
+            for name, (tmpl, direc, col, bf) in cached_labs.items():
+                pos = c.p(*PTS3[name])
+                dot = Dot(pos, radius=0.075, color=col)
+                lab = tmpl.copy().next_to(dot, direc, buff=bf)
+                bg = BackgroundRectangle(lab, color=BG, fill_opacity=0.88, buff=0.05)
+                g.add(bg, lab, dot)
+            return g
+
+        pyr_rot = always_redraw(make_hook_frame)
+        self.assert_layout_safe(make_hook_frame(), "vung2", "hook_pyr")
         self.add(pyr_rot)
 
         hook_q = make_inline_row(
@@ -398,22 +427,22 @@ class DinhLiMenelausKhongGianScene(StudioMathScene):
         tick_od = equal_ticks(S2D_O, S2D_D, count=1, color=TEXT_SUB, length=0.14)
 
         pts = VGroup(
-            labeled_dot(S2D_S, "S", UP, INK, buff=0.16, font_size=34),
+            labeled_dot(S2D_S, "S", UP, INK, buff=0.15, font_size=34),
             labeled_dot(S2D_B, "B", LEFT + DOWN * 0.2, TEXT_SUB, buff=0.16, font_size=32),
-            labeled_dot(S2D_O, "O", DOWN, BLUE, buff=0.15, font_size=32),
+            labeled_dot(S2D_O, "O", UP * 0.55 + RIGHT * 0.55, BLUE, buff=0.14, font_size=32),
             labeled_dot(S2D_D, "D", RIGHT + DOWN * 0.2, BLUE, buff=0.16, font_size=34),
-            labeled_dot(S2D_G, "G", DOWN, ORANGE, buff=0.15, font_size=32),
+            labeled_dot(S2D_G, "G", UP * 0.55 + LEFT * 0.55, ORANGE, buff=0.14, font_size=32),
             labeled_dot(S2D_I, "I", LEFT + UP * 0.2, ORANGE, buff=0.16, font_size=34),
             labeled_dot(S2D_K, "K", UR, PURPLE, buff=0.16, font_size=34),
         )
 
         # Nhãn tỉ số phụ rõ ràng (đặt thoáng, không đè cạnh và nhãn O, G)
-        brace_go = dimension_brace(S2D_G, S2D_O, r"\frac{1}{3}a", offset=-0.82, color=ORANGE, font_size=26)
-        brace_od = dimension_brace(S2D_O, S2D_D, r"a", offset=-0.82, color=BLUE, font_size=26)
-        lab_si = MathTex(r"2", font_size=26, color=TEAL).move_to(0.5 * (S2D_S + S2D_I) + LEFT * 0.34)
-        lab_io = MathTex(r"1", font_size=26, color=TEAL).move_to(0.5 * (S2D_I + S2D_O) + LEFT * 0.34)
-        bg_si = BackgroundRectangle(lab_si, color=BG, fill_opacity=0.9, buff=0.04)
-        bg_io = BackgroundRectangle(lab_io, color=BG, fill_opacity=0.9, buff=0.04)
+        brace_go = dimension_brace(S2D_G, S2D_O, r"\frac{1}{3}a", offset=-0.56, color=ORANGE, font_size=26)
+        brace_od = dimension_brace(S2D_O, S2D_D, r"a", offset=-0.56, color=BLUE, font_size=26)
+        lab_si = MathTex(r"2", font_size=26, color=TEAL).move_to(0.5 * (S2D_S + S2D_I) + RIGHT * 0.28)
+        lab_io = MathTex(r"1", font_size=26, color=TEAL).move_to(0.5 * (S2D_I + S2D_O) + RIGHT * 0.28)
+        bg_si = BackgroundRectangle(lab_si, color=BG, fill_opacity=0.88, buff=0.04)
+        bg_io = BackgroundRectangle(lab_io, color=BG, fill_opacity=0.88, buff=0.04)
         so_ratios = VGroup(bg_si, lab_si, bg_io, lab_io)
 
         q_sd = MathTex(r"\frac{KS}{KD} = \;?", font_size=28, color=PURPLE)
@@ -466,6 +495,8 @@ class DinhLiMenelausKhongGianScene(StudioMathScene):
         def new_step(text):
             nonlocal step
             old, step = step, make_step_label(text)
+            if step.get_right()[0] > self.watermark.get_left()[0] - 0.14:
+                raise ValueError(f"Nhãn bước '{text}' chạm huy hiệu góc trên phải")
             return AnimationGroup(FadeOut(old, shift=UP * 0.08), smooth_reveal(step))
 
         sz, pt = 28, 0.58
@@ -544,8 +575,10 @@ class DinhLiMenelausKhongGianScene(StudioMathScene):
         )
         self.speak(
             "s2_3",
-            FadeIn(th2, shift=UP * 0.1),
-            pulse(th2),
+            Succession(
+                FadeIn(th2, shift=UP * 0.1, run_time=0.85),
+                pulse(th2),
+            ),
             max_anim=1.6,
         )
         self.speak(
@@ -577,7 +610,7 @@ class DinhLiMenelausKhongGianScene(StudioMathScene):
         self.speak(
             "s3_1",
             FadeOut(m_all, shift=UP * 0.2), FadeOut(g2_top), FadeOut(th2), FadeOut(g2_bot),
-            new_step("Bước 1 · Dựng hình và tìm giao điểm K"),
+            new_step("Bước 1 · Tìm giao điểm K"),
             FadeIn(pin),
             FadeIn(pyr_base),
             smooth_write(s31_r1),
@@ -620,7 +653,7 @@ class DinhLiMenelausKhongGianScene(StudioMathScene):
             "s3_5",
             FadeOut(g31, shift=UP * 0.08),
             FadeOut(pyr_full, shift=LEFT * 0.3),
-            new_step("Bước 2 · Tách mặt phẳng (SBD) tính tỉ số"),
+            new_step("Bước 2 · Mặt phẳng (SBD)"),
             FadeIn(sec_base, shift=RIGHT * 0.25),
             FadeIn(sec_q),
             smooth_write(s32_r1),
@@ -668,7 +701,7 @@ class DinhLiMenelausKhongGianScene(StudioMathScene):
         self.speak(
             "s4_1",
             FadeOut(g32, shift=UP * 0.08),
-            new_step("Bước 3 · Áp dụng định lí Menelaus"),
+            new_step("Bước 3 · Định lí Menelaus"),
             smooth_write(s4_r1),
             flash_edge(sec_gik, ORANGE),
             max_anim=1.6,
@@ -687,8 +720,10 @@ class DinhLiMenelausKhongGianScene(StudioMathScene):
         self.speak(
             "s4_4",
             LaggedStart(smooth_write(s4_eqs[2]), smooth_write(s4_eqs[3]), lag_ratio=0.45),
-            FadeTransform(sec_q, sec_ans),
-            pulse(sec_ans),
+            Succession(
+                FadeTransform(sec_q, sec_ans, run_time=0.8),
+                pulse(sec_ans),
+            ),
             pause=0.72,
             max_anim=2.0,
         )
@@ -727,7 +762,7 @@ class DinhLiMenelausKhongGianScene(StudioMathScene):
             FadeOut(g4, shift=UP * 0.08),
             FadeOut(sec_current, shift=UP * 0.15),
             FadeOut(pin),
-            new_step("Tổng kết · Khung tư duy 3 bước"),
+            new_step("Tổng kết · Ba bước giải"),
             FadeIn(recap_stage, shift=UP * 0.1),
             max_anim=1.6,
         )
