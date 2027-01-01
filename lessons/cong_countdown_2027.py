@@ -500,6 +500,14 @@ def dim(p1, p2, tex, side, color=TEXT_SUB, size=30):
     return VGroup(a, MathTex(tex, font_size=size, color=color).next_to(a, side, buff=.12))
 
 
+def go_through(tracker, values, run_time):
+    """Cho tracker chạy mượt lần lượt qua các giá trị."""
+    def upd(m, a):
+        k = min(int(a * (len(values) - 1)), len(values) - 2)
+        m.set_value(values[k] + (values[k + 1] - values[k]) * smooth(a * (len(values) - 1) - k))
+    return UpdateFromAlphaFunc(tracker, upd, run_time=run_time, rate_func=linear)
+
+
 class CongCountdown2027Scene(StudioMathScene):
     # ------------------------------------------------------------ hạ tầng nền
     def setup(self):
@@ -604,8 +612,7 @@ class CongCountdown2027Scene(StudioMathScene):
             self.fx.burst(bt, x, y, r, .95, c)
         self.add(art, bulbs, money, unit)
         self.say("s1_0", Succession(
-            t.animate(run_time=1.15, rate_func=smooth).set_value(15.5),
-            t.animate(run_time=1.0, rate_func=smooth).set_value(10.3),
+            go_through(t, [10.3, 15.5, 10.3], 2.15),
             AnimationGroup(FadeOut(money, scale=.6), FadeIn(qm, scale=1.7), run_time=.4),
             AnimationGroup(smooth_write(q), smooth_reveal(sub), run_time=.7),
         ), max_anim=3.25)
@@ -855,7 +862,7 @@ class CongCountdown2027Scene(StudioMathScene):
                  UpdateFromAlphaFunc(VMobject(), shrink), LaggedStart(Create(gaxes), Create(gcurve), FadeIn(gdot), lag_ratio=.4),
                  smooth_write(k1), max_anim=2.6)
         self.say("s4_2", t.animate.set_value(T0), LaggedStart(smooth_write(k2), smooth_write(k3), smooth_reveal(tmin), lag_ratio=.7), max_anim=3.4)
-        self.say("s4_3", Succession(t.animate(run_time=.9).set_value(3.5), t.animate(run_time=1.5).set_value(14.5), t.animate(run_time=.9).set_value(T0)),
+        self.say("s4_3", go_through(t, [T0, 3.5, 14.5, T0], 3.3),
                  LaggedStart(smooth_write(k4), smooth_write(k5), lag_ratio=.8), max_anim=3.4)
         self.mark_qa("hoi4_buoc4")
 
@@ -937,8 +944,8 @@ class CongCountdown2027Scene(StudioMathScene):
         big.set_stroke("#FFF6D8", width=1.6, opacity=.9)
         self.assert_layout_safe(big, "vung2_3", "2027")
         self.sfx("phao_hoa", self.snd_fireworks(8.0, 10), gain=-7)
-        self.say("s6_3", AnimationGroup(FadeOut(num, scale=1.5, run_time=.25),
-                                        FadeIn(big, scale=.25, rate_func=rate_functions.ease_out_back, run_time=.85)), max_anim=.85)
+        self.say("s6_3", Succession(FadeOut(num, scale=1.25, run_time=.14),
+                                    FadeIn(big, scale=.25, rate_func=rate_functions.ease_out_back, run_time=.76)), max_anim=.9)
         self.mark_qa("hoi6_2027")
         ans = make_box(make_inline_row([T("Đáp số:", ANS_BORDER), M_(r"2026{,}96 \approx \boldsymbol{2027}"), T("triệu đồng.")], text_size=32),
                        fill_color=ANS_BG, border_color=ANS_BORDER)
